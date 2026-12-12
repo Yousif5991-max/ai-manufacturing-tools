@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
+<title>AI Tools for the Shop Floor · Yousif Moawad Abd-Elsamad</title>
+<meta name="description" content="Two working AI tools for sheet-metal manufacturing: an 8D / CAPA Quality Agent and a Drawing-to-Production quoting, nesting and G-code tool. Built by Yousif Moawad Abd-Elsamad.">
+<link rel="stylesheet" href="/assets/styles.css?v=1">
+</head><body><div class="wrap">
+<div class="top"><a class="back" href="https://yousif5991-max.github.io/">← Portfolio</a><span class="badge ok">Live · Real AI</span></div>
+<header class="hero">
+<h1>AI tools for the shop floor, built by a production engineer</h1>
+<p>I'm Yousif Moawad Abd-Elsamad, a Senior Production &amp; Quality Control Engineer with 6+ years in sheet-metal fabrication (Trumpf fiber laser, CNC punch press, QA and Lean Six Sigma). Each tool starts from a job I do at work: closing a nonconformance with a proper 8D, and taking a customer drawing to a quote and a cutting program. The AI reads the input and drafts the analysis; the arithmetic (RPN, cut length, nesting, cost) is done in code so you can check it, and the engineer reviews and signs off.</p>
+</header>
+<section class="tool-cards">
+<div class="card tool-card"><span class="badge">Quality · 8D / CAPA</span>
+<h3>AI Quality Agent</h3>
+<p class="muted">Describe a nonconformance (NCR text, measurements, optional defect photo or CSV of readings) and get a full D1–D8 report.</p>
+<ul><li>6M Ishikawa diagram + two 5-Why chains (occurrence and escape)</li><li>Capability stats (mean, σ, Cp, Cpk) computed from your CSV</li><li>PFMEA line with S/O/D, RPN and Action Priority, before and after</li><li>CAPA tracker saved in your browser, printable 8D report (PDF)</li></ul>
+<div class="btns"><a class="btn primary" href="/quality-agent">Open Quality Agent →</a></div></div>
+<div class="card tool-card"><span class="badge">Production · Quote · CAM</span>
+<h3>Drawing-to-Production AI</h3>
+<p class="muted">Upload a part drawing (PDF, image or DXF) and go from drawing to quote and cutting program.</p>
+<ul><li>AI reads material, thickness, quantity, holes, slots and GD&amp;T</li><li>Exact DXF geometry: cut length, pierces, area and weight</li><li>Laser time estimate, EGP quote (editable rates), printable PDF</li><li>Real sheet nesting with utilisation % and starter G-code</li></ul>
+<div class="btns"><a class="btn primary" href="/drawing-to-production">Open Drawing-to-Production →</a></div></div>
+</section>
+<div class="card" style="margin-top:16px"><h2>How it works</h2>
+<p class="small muted" style="margin:0">Static front end + serverless API on Vercel. The AI (Interfaze vision/OCR LLM) is called only from the server, so no key ever reaches the browser. AI output is treated as a draft: numbers that matter are recomputed in code, every AI-read value is shown and editable, and generated G-code is marked as unverified. Uploaded files are sent to the AI provider for analysis and are not stored by this site.</p></div>
+<footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
+</div></body></html>

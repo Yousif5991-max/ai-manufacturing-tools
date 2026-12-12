@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
+<title>Drawing-to-Production AI · Quote, Nesting &amp; G-code</title>
+<meta name="description" content="Upload a sheet-metal part drawing (PDF, image or DXF): AI extraction, cut length, laser time, EGP quote, real nesting and starter G-code.">
+<link rel="stylesheet" href="/assets/styles.css?v=1">
+<style>
+body[data-print="quote"] .wrap>*:not(#quoteSec){display:none!important}
+@media print{body[data-print="quote"] #quoteSec{display:block!important}#quoteSec .no-print{display:none}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
+.field-ai{position:relative}.field-ai .src{font-size:.68rem;font-weight:600;color:var(--ok)}
+</style>
+</head><body><div class="wrap">
+<div class="top"><a class="back" href="/">← All tools</a><span class="badge ok">Real AI · Interfaze vision</span></div>
+<header class="hero"><h1>Drawing-to-Production AI</h1>
+<p>Upload a part drawing. The AI reads material, thickness, quantity, holes, slots and GD&amp;T; DXF geometry is measured exactly in your browser. The app then computes cut length, pierces, laser time, weight, an EGP quote, a real sheet nest and a starter cutting program.</p></header>
+<div id="banner" class="banner" role="alert" aria-live="polite"></div>
+
+<div class="grid-main">
+<div class="stack">
+ <div class="card"><h2>1 · Drawing</h2>
+  <div id="drop" class="drop"><strong>Drop a drawing here</strong><br>PDF, PNG/JPG/WebP (AI vision) or DXF (exact geometry + AI for title block)<br><br>
+  <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,application/pdf,image/*"></div>
+  <div class="btns" style="margin-top:10px"><button class="ghost sm" id="sPdf" type="button">Sample PDF drawing</button><button class="ghost sm" id="sDxf" type="button">Sample DXF</button></div>
+  <div id="fileInfo" class="small muted" style="margin-top:8px"></div>
+  <label style="margin-top:10px">Hint for the AI (optional)<input id="hint" placeholder="e.g. quantity 250, material is SS304"></label>
+  <div class="btns" style="margin-top:10px"><button class="primary" id="go" type="button" disabled>Analyse drawing with AI</button></div>
+ </div>
+ <div class="card"><h2>2 · Part data <span id="conf"></span></h2>
+  <div class="row r2"><label>Part name<input id="pName"></label><label>Drawing no.<input id="pDwg"></label></div>
+  <div class="row r2"><label>Material family<select id="pFam"></select></label><label>Grade / spec<input id="pMat"></label></div>
+  <div class="row r3"><label>Thickness (mm)<input id="pT" type="number" step="0.1" min="0.3" value="2"></label><label>Quantity<input id="pQty" type="number" min="1" value="10"></label><label>Bends<input id="pBends" type="number" min="0" value="0"></label></div>
+  <div class="row r2"><label>Width (mm)<input id="pW" type="number" step="0.1" disabled></label><label>Height (mm)<input id="pH" type="number" step="0.1" disabled></label></div>
+  <div id="manualRect" class="small muted">Geometry comes from the drawing. For PDF/images without readable size, enter width/height after analysis.</div>
+ </div>
+ <div class="card"><h2>3 · Sheet, process &amp; rates</h2>
+  <div class="row r2"><label>Sheet size<select id="sheet"></select></label><label>Part gap (mm)<input id="gap" type="number" value="5" min="0" step="0.5"></label></div>
+  <div class="row r3"><label>Sheet margin<input id="margin" type="number" value="10" min="0"></label><label>Rotate 90°<select id="rot"><option value="1">Allowed</option><option value="0">No (grain)</option></select></label><label>Catalogue m/min<input id="speed" type="number" step="0.1"></label></div>
+  <div class="row r2"><label>Job-average factor<input id="factor" type="number" step="0.05" min="0.1" max="1.5"></label><label>Laser<input value="Generic 3 kW fiber" disabled></label></div>
+  <div class="row r3"><label>Material EGP/kg<input id="rMat" type="number" step="1"></label><label>Laser EGP/hour<input id="rMach" type="number" step="10"></label><label>Setup EGP/order<input id="rSetup" type="number" step="10"></label></div>
+  <div class="row r4"><label>Bend EGP/hit<input id="rBend" type="number" value="4" step="0.5"></label><label>Finish EGP/pc<input id="rFin" type="number" value="0" step="0.5"></label><label>Margin %<input id="rMargin" type="number" step="1"></label><label>VAT %<input id="rVat" type="number" step="1"></label></div>
+  <div class="row r2"><label>Charge material by<select id="matMode"><option value="nest">Nested area per part</option><option value="sheets">Full sheets used</option></select></label><label>Customer (for quote)<input id="cust" placeholder="Customer name"></label></div>
+  <div id="procWarn"></div><p class="small muted" style="margin:4px 0 0" id="priceNote"></p>
+ </div>
+</div>
+
+<div class="stack">
+ <div id="empty" class="card"><div class="empty">Upload a drawing or load a sample to start.<br><span class="small">The sample PDF is a 160 × 90 mm S235JR bracket, 3 mm, 120 pcs.</span></div></div>
+ <div id="loading" class="card" hidden><div class="loading"><span class="spinner"></span><span id="loadingTxt">AI is reading the drawing…</span></div></div>
+ <div id="results" hidden class="stack">
+  <section class="kpis">
+   <div class="card kpi"><h2>Cut length / part</h2><div class="v" id="kCut">—</div><div class="s" id="kPierce"></div></div>
+   <div class="card kpi"><h2>Laser time / part</h2><div class="v" id="kTime">—</div><div class="s" id="kTimeS"></div></div>
+   <div class="card kpi"><h2>Nest</h2><div class="v" id="kUtil">—</div><div class="s" id="kSheets"></div></div>
+   <div class="card kpi"><h2>Unit price</h2><div class="v" id="kPrice">—</div><div class="s" id="kTotal"></div></div>
+  </section>
+  <div class="card"><h2>Part geometry</h2><div class="svgbox" id="partSvg"></div>
+   <div class="legend"><span><i style="background:#0F52BA"></i>Outer contour</span><span><i style="background:#c62828"></i>Inner cuts</span><span><i style="background:#12805c"></i>Lead-in / start</span></div>
+   <div id="geoWarn"></div><div class="tbl-wrap"><table id="geoTbl"></table></div></div>
+  <div class="card"><h2>AI extraction</h2><div id="aiOut"></div><div class="meta" id="aiMeta"></div></div>
+  <div class="card"><h2>Nesting layout</h2>
+   <div class="btns no-print" style="margin-bottom:8px"><label style="flex-direction:row;align-items:center;gap:8px">Sheet <select id="sheetPick" style="width:auto"></select></label><span class="small muted" id="nestInfo"></span></div>
+   <div class="svgbox" id="nestSvg"></div>
+   <p class="small muted" style="margin:6px 0 0">MaxRects bin packing (best short-side fit) of the part's bounding box with 0°/90° rotation, gap and sheet margin; parts are drawn with their true contours.</p></div>
+  <div class="card"><h2>Cutting program (G-code)</h2>
+   <div class="warnbox"><strong>Verification required.</strong> Generic ISO G-code, nominal path without kerf compensation. Simulate and verify on your control/CAM before running on any machine.</div>
+   <div class="btns" style="margin-bottom:8px"><select id="gMode" style="width:auto"><option value="part">Single part</option><option value="sheet">Full sheet layout</option></select><button class="sm" id="gDl" type="button">Download .nc</button><button class="sm ghost" id="gCopy" type="button">Copy</button></div>
+   <pre class="code" id="gcode"></pre></div>
+ </div>
+</div>
+</div>
+
+<section id="quoteSec" class="card" hidden style="margin-top:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Quotation</h2><div class="btns no-print"><button class="primary" id="printQ" type="button">Print / Save quote as PDF</button></div></div>
+ <div id="quote"></div>
+</section>
+<footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
+</div>
+<script type="module" src="/drawing-to-production/app.js?v=1"></script>
+</body></html>

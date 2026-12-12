@@ -39,7 +39,7 @@ async function handleApi(request, env, name) {
     if (len > MAX_BODY) return new Response(JSON.stringify({ error: "Payload too large." }), { status: 413, headers: h });
     const raw = await request.text();
     if (raw.length > MAX_BODY) return new Response(JSON.stringify({ error: "Payload too large." }), { status: 413, headers: h });
-    try { body = raw ? JSON.parse(raw) : {}; } catch { body = {}; }
+    try { body = raw ? JSON.parse(raw) : {}; } catch { body = { __badJson: true }; }
   }
   const req = { method: request.method, headers, body };
   let status = 200, out = "", done = false;

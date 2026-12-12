@@ -61,3 +61,10 @@ Import the repo in Vercel (framework preset "Other", no build command), add the 
 
 ---
 Built by **Yousif Moawad Abd-Elsamad** · [GitHub @Yousif5991-max](https://github.com/Yousif5991-max) · [Portfolio](https://yousif5991-max.github.io/) · MIT License
+
+## Upload validation and quote safety (Dec 2026)
+- `/api/drawing` validates the file before any AI call: MIME allow-list, magic bytes, size, PDF object/xref/EOF structure, PNG header. Junk, truncated or fake files get a 4xx with a specific message; a valid file with no readable drawing gets 422. Empty or geometry-less DXF input gets 400.
+- If a PDF/image extraction has features without a position (counted but not located), the app labels the result "PARTIAL ESTIMATE", disables printing and BLOCKS the G-code download; the DXF gives exact geometry.
+- A DXF with no title text is not sent to the AI; material, thickness and quantity are requested in highlighted fields and the quote carries a "placeholder inputs" warning until they are entered.
+- G-code exports the whole nest (all sheets, `M00` between sheets) with a configurable linear lead-in. Bending is priced per hit plus a per-order setup (both editable assumptions, not market data).
+- `samples/MB-204-bracket.dxf` and `samples/MB-204-drawing.pdf` are fixed assets; check with `cd samples && sha256sum -c SHA256SUMS`.

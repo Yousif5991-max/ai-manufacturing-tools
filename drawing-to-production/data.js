@@ -38,6 +38,7 @@ export function processLookup(fam, t, gasPref = "auto") {
   const tb = tableFor(fam, t, gasPref), rows = tb.rows, warnings = [];
   let outOfRange = false;
   if (MATERIALS[fam] && MATERIALS[fam].noTable) warnings.push(MATERIALS[fam].noTable);
+  if (fam === "mild_steel" && gasPref === "auto" && t >= 1.5 && t <= 3) warnings.push("Mild steel near 2 mm: Auto uses N2/air below 2 mm and O2 from 2 mm, and the catalogue speed differs about 4× between them (22.5 vs 5.5 m/min at 2 mm). Choose the assist gas you will really use.");
   let speed, pierce, estimate = false;
   const exact = rows.find(r => Math.abs(r[0] - t) < 1e-9);
   if (exact) { speed = exact[1]; pierce = exact[2]; if (exact[3]) warnings.push(t + " mm is a sample-cut-only thickness for this source: avoid for quoting."); }

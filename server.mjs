@@ -30,7 +30,7 @@ async function handle(req, res) {
     if (len > MAX_BODY) return res.status(413).json({ error: "Payload too large." });
     const chunks = []; let size = 0;
     for await (const c of req) { size += c.length; if (size > MAX_BODY) return res.status(413).json({ error: "Payload too large." }); chunks.push(c); }
-    try { req.body = size ? JSON.parse(Buffer.concat(chunks).toString()) : {}; } catch { req.body = {}; }
+    try { req.body = size ? JSON.parse(Buffer.concat(chunks).toString()) : {}; } catch { req.body = { __badJson: true }; }
     try { return await (await api(name))(req, res); } catch (e) { console.error(e); if (!res.headersSent) res.status(500).json({ error: "Server error, please retry." }); return; }
   }
   let rel = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";

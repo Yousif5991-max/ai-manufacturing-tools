@@ -39,6 +39,7 @@ export function guard(req, res, { maxBytes = 4_200_000 } = {}) {
   if (req.method === "OPTIONS") { res.status(204).end(); return false; }
   if (req.method !== "POST") { res.status(405).json({ error: "Use POST" }); return false; }
   if (!originAllowed(req)) { res.status(403).json({ error: "Origin not allowed" }); return false; }
+  if (req.body && req.body.__badJson) { res.status(400).json({ error: "The request body is not valid JSON." }); return false; }
   const len = Number(req.headers["content-length"] || 0);
   if (len > maxBytes) { res.status(413).json({ error: "Payload too large. Compress the image or upload a smaller file." }); return false; }
   const ip = clientIp(req);
@@ -119,18 +120,41 @@ const MAGIC = {
   "image/webp": b => ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP",
   "application/pdf": b => ascii(b, 0, 5) === "%PDF-",
 };
-export function checkUpload(u, allowed, maxBytes = 3_400_000) {
-  if (typeof u !== "string" || u.length > maxBytes * 1.4) return null;
+// Decode a slice of the base64 payload (4-char aligned) without touching the whole file (keeps CPU low on Workers).
+const b64slice = (s, from, len) => { const a = from - (from % 4); return atob(s.slice(a, a + len - (len % 4))); };
+// Returns { ok:true, mime, data } or { ok:false, status, error } with a specific, user-readable reason.
+export function inspectUpload(u, allowed, maxBytes = 3_400_000) {
+  const bad = (error, status = 415) => ({ ok: false, status, error });
+  if (typeof u !== "string" || !u) return bad("No file received.", 400);
+  if (u.length > maxBytes * 1.4) return bad("File is too large (max 3.4 MB).", 413);
   const m = u.match(/^data:([a-z0-9.+\/-]+);base64,/i);
-  if (!m) return null;
+  if (!m) return bad("The upload is not a valid file data-URL.");
   const mime = m[1].toLowerCase() === "image/jpg" ? "image/jpeg" : m[1].toLowerCase();
-  if (!allowed.includes(mime)) return null;
+  if (!allowed.includes(mime)) return bad("Unsupported file type. Upload a PDF or a PNG/JPG/WebP image.");
+  const b64 = u.slice(m[0].length);
+  if (b64.length % 4 !== 0 || !/^[A-Za-z0-9+\/]+={0,2}$/.test(b64.slice(0, 4096)) || !/^[A-Za-z0-9+\/]*={0,2}$/.test(b64.slice(-4096))) return bad("The file content is not valid base64 data.");
+  const decoded = Math.floor(b64.length * 3 / 4);
+  if (decoded > maxBytes) return bad("File is too large (max 3.4 MB).", 413);
   let head;
-  try { head = Uint8Array.from(atob(u.slice(m[0].length, m[0].length + 24)), c => c.charCodeAt(0)); } catch { return null; }
-  if (!MAGIC[mime](head)) return null;
-  const decoded = Math.floor((u.length - m[0].length) * 3 / 4);
-  if (decoded > maxBytes) return null;
-  return { mime, data: "data:" + mime + ";base64," + u.slice(m[0].length) };
+  try { head = Uint8Array.from(atob(b64.slice(0, 32)), c => c.charCodeAt(0)); } catch { return bad("The file content is not valid base64 data."); }
+  if (!MAGIC[mime](head)) return bad(mime === "application/pdf" ? "This file is not a PDF (wrong file signature)." : "This file is not a valid " + mime.slice(6).toUpperCase() + " image (wrong file signature).");
+  if (decoded < (mime === "application/pdf" ? 400 : 100)) return bad("The file is too small to be a real " + (mime === "application/pdf" ? "PDF drawing." : "image."));
+  try {
+    if (mime === "application/pdf") {
+      // a real PDF has object syntax near the start and an xref trailer + EOF marker at the end
+      const headTxt = b64slice(b64, 0, 6144), tailTxt = b64slice(b64, Math.max(0, b64.length - 8192), 8192);
+      if (!/\d+\s+\d+\s+obj/.test(headTxt) && !/\d+\s+\d+\s+obj/.test(tailTxt)) return bad("This PDF has no readable page objects. It looks truncated or fake; re-export the drawing as PDF.");
+      if (!tailTxt.includes("%%EOF")) return bad("This PDF is incomplete (no end-of-file marker). Re-export or re-download it.");
+      if (!tailTxt.includes("startxref")) return bad("This PDF is damaged (no cross-reference table). Re-export the drawing as PDF.");
+    } else if (mime === "image/png") {
+      if (b64slice(b64, 0, 32).slice(12, 16) !== "IHDR") return bad("This PNG is damaged (no image header).");
+    }
+  } catch { return bad("The file content could not be decoded."); }
+  return { ok: true, mime, data: "data:" + mime + ";base64," + b64 };
+}
+export function checkUpload(u, allowed, maxBytes = 3_400_000) {
+  const r = inspectUpload(u, allowed, maxBytes);
+  return r.ok ? { mime: r.mime, data: r.data } : null;
 }
 export const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
 export const str = (v, n = 300) => (v == null ? null : String(v).slice(0, n));

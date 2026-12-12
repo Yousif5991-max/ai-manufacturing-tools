@@ -2,7 +2,7 @@ import { $, esc, fmt, banner, postJSON, readAsDataURL, readAsText, imageToDataUR
 import { parseDXF, buildPart, partFromExtraction, nest, sheetTime, gcode, contourPath, placedContours } from "./geometry.js";
 import { MATERIALS, SHEETS, DEFAULT_RATES, familyFrom, processLookup, JOB_FACTOR, SPEED_SOURCE, PRICES_AS_OF } from "./data.js";
 
-const S = { kind: null, fileName: "", dataUrl: null, dxf: null, part: null, ex: null, meta: null, result: null, speedTouched: false, rateTouched: false };
+const S = { needs: new Set(), partial: false, kind: null, fileName: "", dataUrl: null, dxf: null, part: null, ex: null, meta: null, result: null, speedTouched: false, rateTouched: false };
 const B = $("#banner");
 
 // ---------- init form ----------
@@ -22,7 +22,7 @@ $("#speed").addEventListener("input", () => (S.speedTouched = true));
 $("#rMat").addEventListener("input", () => (S.rateTouched = true));
 $("#pFam").addEventListener("change", () => { S.speedTouched = false; S.rateTouched = false; syncDefaults(); recompute(); });
 $("#pT").addEventListener("input", () => { S.speedTouched = false; syncDefaults(); recompute(); });
-for (const id of ["gasSel", "rGas", "dwell", "pQty", "pBends", "factor", "gap", "margin", "rot", "speed", "rMat", "rMach", "rSetup", "rBend", "rFin", "rMargin", "rVat", "matMode", "cust", "pName", "pDwg", "pMat"]) $("#" + id).addEventListener("input", () => recompute());
+for (const id of ["leadIn", "rBendSet", "gasSel", "rGas", "dwell", "pQty", "pBends", "factor", "gap", "margin", "rot", "speed", "rMat", "rMach", "rSetup", "rBend", "rFin", "rMargin", "rVat", "matMode", "cust", "pName", "pDwg", "pMat"]) $("#" + id).addEventListener("input", () => recompute());
 $("#sheet").addEventListener("change", () => {
   if ($("#sheet").value === "custom") {
     const v = prompt("Sheet size in mm as WIDTHxHEIGHT (e.g. 3000x1500)", "3000x1500");
@@ -33,7 +33,8 @@ $("#sheet").addEventListener("change", () => {
   recompute();
 });
 for (const id of ["pW", "pH"]) $("#" + id).addEventListener("input", () => { if (!S.ex || S.kind === "dxf") return; try { S.part = partFromExtraction({ ...S.ex, overall_width_mm: +$("#pW").value, overall_height_mm: +$("#pH").value }); banner(B, ""); recompute(); } catch (e) { banner(B, e.message); } });
-$("#sheetPick").addEventListener("change", () => drawNest());
+for (const [id, k] of [["pFam", "mat"], ["pMat", "mat"], ["pT", "t"], ["pQty", "qty"]]) $("#" + id).addEventListener("input", () => { S.needs.delete(k); $("#" + id).style.outline = ""; if (k === "mat") { $("#pFam").style.outline = ""; $("#pMat").style.outline = ""; } recompute(); });
+$("#sheetPick").addEventListener("change", () => { drawNest(); drawGcode(); });
 $("#gMode").addEventListener("change", () => drawGcode());
 
 // ---------- file handling ----------
@@ -80,8 +81,16 @@ async function analyse() {
       S.part.bendLines = g.bendLines;
       const summary = { width_mm: +S.part.width.toFixed(2), height_mm: +S.part.height.toFixed(2), cut_length_mm: +S.part.cutLength.toFixed(1), pierces: S.part.pierces,
         inner_contours: S.part.holes.map(h => h.segs[0].t === "C" ? "circle Ø" + (h.segs[0].r * 2).toFixed(2) : "contour " + h.bbox.w.toFixed(1) + "×" + h.bbox.h.toFixed(1)), bend_lines: g.bendLines, units: g.unitsCode };
-      const j = await postJSON("/api/drawing", { dxfText: g.texts.join("\n"), dxfSummary: summary, hint, filename: S.fileName });
-      S.ex = j.extraction; S.meta = j.meta;
+      const txt = g.texts.join("\n").trim(), userHint = $("#hint").value.trim();
+      const nameInfo = !!familyFrom(S.fileName) || /\d(?:[.,]\d+)?\s*mm/i.test(S.fileName);
+      if (!txt && !nameInfo && !userHint) {
+        // nothing for the AI to read: skip the call and ask the user for the three quote inputs
+        S.ex = { part_name: null, drawing_number: null, revision: null, material: null, material_family: null, thickness_mm: null, quantity: null, units: "mm", holes: [], slots: [], cutouts: [], bends: [], dimensions: [], gdt: [], notes: [], process_hints: [], warnings: ["This DXF contains no title text, so material, thickness and quantity cannot be read. Enter them in the form."], confidence: null };
+        S.meta = { skipped: true };
+      } else {
+        const j = await postJSON("/api/drawing", { dxfText: g.texts.join("\n"), dxfSummary: summary, hint: [userHint, nameInfo ? "File name: " + S.fileName : ""].filter(Boolean).join(". "), filename: S.fileName });
+        S.ex = j.extraction; S.meta = j.meta;
+      }
     } else {
       $("#loadingTxt").textContent = "AI is reading the drawing (vision + OCR)… usually 10–30 s";
       const j = await postJSON("/api/drawing", { file: S.dataUrl, filename: S.fileName, hint });
@@ -89,6 +98,7 @@ async function analyse() {
       try { S.part = partFromExtraction(S.ex); }
       catch (e) { S.part = null; banner(B, e.message, "info"); $("#pW").disabled = false; $("#pH").disabled = false; }
     }
+    markNeeds(S.ex);
     fillFields(S.ex);
     $("#loading").hidden = true; $("#results").hidden = false;
     recompute();
@@ -100,6 +110,17 @@ async function analyse() {
   } finally { setBusy(btn, false); }
 }
 
+function markNeeds(x) {
+  S.needs = new Set();
+  for (const id of ["pFam", "pMat", "pT", "pQty"]) $("#" + id).style.outline = "";
+  if (!(x.material || x.material_family || familyFrom(S.fileName))) S.needs.add("mat");
+  if (!(+x.thickness_mm > 0 || /\d(?:[.,]\d+)?\s*mm/i.test(S.fileName))) S.needs.add("t");
+  if (!(+x.quantity > 0)) S.needs.add("qty");
+  if (S.needs.has("mat")) { $("#pFam").style.outline = "2px solid #c62828"; $("#pMat").style.outline = "2px solid #c62828"; }
+  if (S.needs.has("t")) $("#pT").style.outline = "2px solid #c62828";
+  if (S.needs.has("qty")) $("#pQty").style.outline = "2px solid #c62828";
+  if (S.needs.size) banner(B, "Not found in the file: " + [S.needs.has("mat") && "material", S.needs.has("t") && "thickness", S.needs.has("qty") && "quantity"].filter(Boolean).join(", ") + ". Enter them in the highlighted fields; until then the quote uses placeholder values.", "info");
+}
 function fillFields(x) {
   if (!x) return;
   const set = (id, v) => { if (v != null && v !== "") $("#" + id).value = v; };
@@ -125,7 +146,7 @@ function inputs() {
     catSpeed: Math.max(0.05, +$("#speed").value || processLookup(fam, t, $("#gasSel").value).speed), factor: Math.min(1.5, Math.max(0.1, +$("#factor").value || JOB_FACTOR)),
     lookup: processLookup(fam, t, $("#gasSel").value), dwell: $("#dwell").value,
     rGasIn: $("#rGas").value === "" ? null : Math.max(0, +$("#rGas").value || 0),
-    rMat: Math.max(0, +$("#rMat").value || 0), rMach: Math.max(0, +$("#rMach").value || 0), rSetup: Math.max(0, +$("#rSetup").value || 0), rBend: Math.max(0, +$("#rBend").value || 0), rFin: Math.max(0, +$("#rFin").value || 0),
+    rMat: Math.max(0, +$("#rMat").value || 0), rMach: Math.max(0, +$("#rMach").value || 0), rSetup: Math.max(0, +$("#rSetup").value || 0), rBend: Math.max(0, +$("#rBend").value || 0), rBendSet: Math.max(0, +$("#rBendSet").value || 0), leadIn: Math.min(10, Math.max(0, $("#leadIn").value === "" ? 2 : +$("#leadIn").value || 0)), rFin: Math.max(0, +$("#rFin").value || 0),
     rMargin: Math.max(0, +$("#rMargin").value || 0), rVat: Math.max(0, +$("#rVat").value || 0), matMode: $("#matMode").value };
 }
 function inputsFull() { const I = inputs(); I.speed = I.catSpeed * I.factor * 1000; I.pierce = I.lookup.pierce; I.gas = I.lookup.gas; I.rGas = I.rGasIn != null ? I.rGasIn : (/N2/.test(I.gas) ? 250 : 60); return I; }
@@ -160,7 +181,7 @@ function recompute() {
   const kgSheet = I.sh.w * I.sh.h * I.t * I.m.density / 1e6;
   const kgBilled = I.matMode === "sheets" && nSheets ? kgSheet * nSheets / I.qty : kgNest;
   if (N.truncated && N.placed) secs = tPart * I.qty;
-  const c = { material: kgBilled * I.rMat, cutting: tPart / 3600 * I.rMach, gas: tPart / 3600 * I.rGas, bending: I.bends * I.rBend, finishing: I.rFin, setup: I.rSetup / I.qty };
+  const c = { material: kgBilled * I.rMat, cutting: tPart / 3600 * I.rMach, gas: tPart / 3600 * I.rGas, bending: I.bends ? I.bends * I.rBend + I.rBendSet / I.qty : 0, finishing: I.rFin, setup: I.rSetup / I.qty };
   c.cost = c.material + c.cutting + c.gas + c.bending + c.finishing + c.setup;
   c.unit = c.cost * (1 + I.rMargin / 100);
   c.subtotal = c.unit * I.qty; c.vat = c.subtotal * I.rVat / 100; c.total = c.subtotal + c.vat;
@@ -193,7 +214,9 @@ function recompute() {
   const minHoleFactor = I.fam === "mild_steel" || I.fam === "galvanized" ? 1 : 1.5;
   const procW = I.lookup.warnings.slice();
   if (isFinite(p.smallestFeature) && p.smallestFeature < minHoleFactor * I.t) procW.push("Smallest inner feature " + fmt(p.smallestFeature, 2) + " mm is below " + minHoleFactor + " × thickness: check laser feasibility (pierce/lead-in may damage the part).");
-  if (p.missingPierce) procW.push(p.missingPierce + " feature(s) without position: included in time and cost, NOT in nest view or G-code.");
+  S.partial = !!p.missingPierce;
+  if (S.partial) procW.unshift("PARTIAL GEOMETRY: " + p.missingPierce + " of " + p.pierces + " contours have no readable position (counted from the AI data, not drawn). Their length and pierces are estimated in the time and price, but they are NOT in the nest view and G-code is BLOCKED. Upload the DXF for an exact quote and program.");
+  if (S.needs.size) procW.unshift("PLACEHOLDER INPUTS: " + [S.needs.has("mat") && "material", S.needs.has("t") && "thickness", S.needs.has("qty") && "quantity"].filter(Boolean).join(", ") + " not found in the file and not yet confirmed. Do not use this quote until you enter them.");
   if (I.lookup.outOfRange && !S.speedTouched) procW.unshift("NOT QUOTABLE AS-IS: no table data for this thickness/gas. Enter a measured catalogue speed before using this quote.");
   I.lookup = { ...I.lookup, warnings: procW };
   $("#procWarn").innerHTML = I.lookup.warnings.length ? '<div class="warnbox">' + I.lookup.warnings.map(esc).join("<br>") + "</div>" : "";
@@ -232,16 +255,31 @@ function drawNest() {
   $("#nestSvg").innerHTML = s + "</svg>";
   $("#nestInfo").textContent = R.N.placed + " parts on " + R.N.sheets.length + " sheet(s) · overall utilisation " + fmt(R.N.utilisation * 100, 1) + " % · scrap " + fmt(100 - R.N.utilisation * 100, 1) + " %";
 }
+function gcodeGroups(R) {
+  const mode = $("#gMode").value;
+  if (mode === "all" && R.N.sheets.length) return { groups: R.N.sheets.map(s => s.placements), mode };
+  if (mode === "sheet" && R.N.sheets.length) return { groups: [R.N.sheets[+$("#sheetPick").value || 0].placements], mode };
+  return { groups: [[{ x: 0, y: 0, rot: 0 }]], mode: "part" };
+}
+function gcodeOpts(R, extra = {}) {
+  return { feed: R.I.catSpeed * 1000, dwell: R.I.dwell, pierceS: R.I.pierce, leadIn: R.I.leadIn, title: ($("#pName").value || "PART") + " " + ($("#pDwg").value || ""), material: $("#pMat").value || MATERIALS[R.I.fam].label, thickness: R.I.t,
+    note: R.N.truncated ? "NEST TRUNCATED AT " + R.N.sheets.length + " SHEETS, " + R.N.placed + " OF " + R.I.qty + " PARTS PROGRAMMED" : "", ...extra };
+}
 function drawGcode() {
   const R = S.result; if (!R) return;
-  const pl = $("#gMode").value === "sheet" && R.N.sheets.length ? R.N.sheets[+$("#sheetPick").value || 0].placements : [{ x: 0, y: 0, rot: 0 }];
-  const code = gcode(S.part, pl, { feed: R.I.catSpeed * 1000, dwell: R.I.dwell, pierceS: R.I.pierce, title: ($("#pName").value || "PART") + " " + ($("#pDwg").value || ""), material: $("#pMat").value || MATERIALS[R.I.fam].label, thickness: R.I.t });
-  S.gcode = code;
-  const lines = code.split("\n");
-  $("#gcode").textContent = lines.length > 1200 ? lines.slice(0, 1200).join("\n") + "\n(... " + (lines.length - 1200) + " more lines in the download ...)" : code;
+  const blocked = S.partial;
+  $("#gDl").disabled = blocked; $("#gCopy").disabled = blocked;
+  if (blocked) { S.gcodeFull = null; S.gcode = null; $("#gcode").textContent = "G-CODE BLOCKED: " + S.part.missingPierce + " of " + S.part.pierces + " contours have no readable position in this drawing (the AI could not give coordinates for them), so a program would silently omit features.\nUpload the DXF of the part for an exact, complete program."; return; }
+  const { groups } = gcodeGroups(R);
+  S.gcodeFull = () => gcode(S.part, groups, gcodeOpts(R));
+  // preview: first sheet only (the download/copy contains every sheet)
+  const prev = gcode(S.part, groups.slice(0, 1), gcodeOpts(R)), lines = prev.split("\n");
+  S.gcode = prev;
+  const total = groups.reduce((s, g) => s + g.length, 0);
+  $("#gcode").textContent = (groups.length > 1 ? "(PREVIEW: sheet 1 of " + groups.length + "; the download contains all " + total + " parts on " + groups.length + " sheets)\n" : "") + (lines.length > 1200 ? lines.slice(0, 1200).join("\n") + "\n(... " + (lines.length - 1200) + " more lines in the download ...)" : prev);
 }
-$("#gDl").addEventListener("click", () => { if (!S.gcode) return; if (S.kind !== "dxf" && !confirm("This program was built from AI-read dimensions (not exact CAD). Verify every dimension and simulate before use. Download anyway?")) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([S.gcode], { type: "text/plain" })); a.download = (($("#pName").value || "part").replace(/\W+/g, "_")) + ".nc"; a.click(); });
-$("#gCopy").addEventListener("click", () => S.gcode && navigator.clipboard.writeText(S.gcode).then(() => banner(B, "G-code copied.", "ok")));
+$("#gDl").addEventListener("click", () => { if (!S.gcodeFull || S.partial) return; if (S.kind !== "dxf" && !confirm("This program was built from AI-read dimensions (not exact CAD). Verify every dimension and simulate before use. Download anyway?")) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([S.gcodeFull()], { type: "text/plain" })); a.download = (($("#pName").value || "part").replace(/\W+/g, "_")) + ".nc"; a.click(); });
+$("#gCopy").addEventListener("click", () => S.gcodeFull && !S.partial && navigator.clipboard.writeText(S.gcodeFull()).then(() => banner(B, "G-code copied.", "ok")));
 
 // ---------- AI panel ----------
 function renderAI() {
@@ -262,23 +300,26 @@ function renderAI() {
   if ((x.warnings || []).length) h += '<div class="warnbox"><strong>AI flagged:</strong><br>' + x.warnings.map(esc).join("<br>") + "</div>";
   $("#aiOut").innerHTML = h;
   const m = S.meta || {};
+  if (m.skipped) { $("#aiMeta").textContent = "AI not called: this DXF has no title text to read."; return; }
   $("#aiMeta").textContent = "AI: " + (m.provider || "Interfaze") + " · model " + (m.model || "?") + " · " + fmt((m.ms || 0) / 1000, 1) + " s · request " + (m.requestId || "") + (m.usage ? " · " + m.usage.total_tokens + " tokens" : "");
 }
 
 // ---------- quote ----------
 function renderQuote() {
   const R = S.result; if (!R) return; const { I, c } = R, p = S.part;
-  $("#quoteSec").hidden = false;
+  $("#quoteSec").hidden = false; $("#printQ").disabled = S.partial;
   const qn = S.qn || (S.qn = "Q-" + today().replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000));
   const line = (d, basis, unit) => "<tr><td>" + d + '</td><td class="small muted">' + basis + '</td><td class="num">' + fmt(unit, 2) + '</td><td class="num">' + fmt(unit * I.qty, 2) + "</td></tr>";
   $("#quote").innerHTML =
-    '<div class="grid2" style="margin-bottom:8px"><div><strong>Quotation ' + qn + "</strong><br>Date: " + today() + " · Valid until " + addDays(today(), 15) + "<br>Customer: " + esc($("#cust").value || "—") + "</div>" +
+    (S.partial ? '<div class="warnbox"><strong>PARTIAL ESTIMATE – NOT A QUOTATION.</strong> ' + p.missingPierce + " of " + p.pierces + " contours have no readable position, so their cut length and pierces are estimated from the AI-read counts. Upload the DXF for an exact quote; printing is disabled.</div>" : "") +
+    (S.needs.size ? '<div class="warnbox"><strong>PLACEHOLDER INPUTS.</strong> Material, thickness or quantity were not found in the file; confirm them before using this quote.</div>' : "") +
+    '<div class="grid2" style="margin-bottom:8px"><div><strong>' + (S.partial ? "Estimate " : "Quotation ") + qn + "</strong><br>Date: " + today() + " · Valid until " + addDays(today(), 15) + "<br>Customer: " + esc($("#cust").value || "—") + "</div>" +
     "<div><strong>" + esc($("#pName").value || p.name) + "</strong> " + esc($("#pDwg").value) + "<br>" + esc($("#pMat").value || I.m.label) + " · t = " + I.t + " mm · " + fmt(p.width, 1) + " × " + fmt(p.height, 1) + " mm<br>Quantity: <strong>" + I.qty + " pcs</strong> · net " + fmt(R.kgNet, 3) + " kg/pc</div></div>" +
     '<div class="tbl-wrap"><table><tr><th>Item</th><th>Basis</th><th class="num">Per part (EGP)</th><th class="num">Total (EGP)</th></tr>' +
     line("Material", fmt(R.kgBilled, 3) + " kg × " + fmt(I.rMat, 2) + " EGP/kg (" + (I.matMode === "sheets" ? R.nSheets + " full sheet(s)" : "nested area") + ")", c.material) +
     line("Laser cutting", fmt(R.tPart, 1) + " s × " + fmt(I.rMach, 0) + " EGP/h · " + fmt(p.cutLength, 0) + " mm, " + p.pierces + " pierces", c.cutting) +
     line("Assist gas (" + esc(I.gas) + ")", fmt(R.tPart, 1) + " s × " + fmt(I.rGas, 0) + " EGP/h", c.gas) +
-    (I.bends ? line("Bending", I.bends + " hits × " + fmt(I.rBend, 2) + " EGP", c.bending) : "") +
+    (I.bends ? line("Bending", I.bends + " hits × " + fmt(I.rBend, 2) + " EGP + " + fmt(I.rBendSet, 0) + " EGP setup ÷ " + I.qty + " pcs", c.bending) : "") +
     (I.rFin ? line("Finishing", "per part", c.finishing) : "") +
     line("Setup & programming", fmt(I.rSetup, 0) + " EGP ÷ " + I.qty + " pcs", c.setup) +
     line("Margin", I.rMargin + " %", c.unit - c.cost) +

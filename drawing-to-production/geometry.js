@@ -261,7 +261,12 @@ export function partFromExtraction(x) {
   for (const c of x.cutouts || []) {
     const n = Math.max(1, Math.round(+c.count || 1));
     const per = +c.perimeter_mm || (c.width_mm && c.height_mm ? 2 * (+c.width_mm + +c.height_mm) : 0);
-    if (per > 0) { missingLen += n * per; missingPierce += n; }
+    const cw = +c.width_mm, ch = +c.height_mm, cs = Array.isArray(c.centers) ? c.centers.filter(q => Array.isArray(q) && isFinite(+q[0]) && isFinite(+q[1])) : [];
+    // rectangular cut-out with a known centre and size: place it as a real contour; anything else stays "missing"
+    const rectLike = cw > 0 && ch > 0 && /rect|window|square|opening|cut|notch/i.test(c.shape || "rect");
+    let placedN = 0;
+    if (rectLike) cs.slice(0, n).forEach(q => { contours.push(makeContour(roundedRect(+q[0] - cw / 2, +q[1] - ch / 2, cw, ch, 0))); placedN++; });
+    if (placedN < n && per > 0) { missingLen += (n - placedN) * per; missingPierce += n - placedN; }
   }
   if (missingLen) warnings.push("Some features have no readable position; their cut length (" + missingLen.toFixed(1) + " mm, " + missingPierce + " pierces) is included in the totals but not drawn or programmed.");
   const part = buildPart(contours, x.part_name || "Part");
@@ -366,8 +371,13 @@ function startInfo(c) {
   if (s.t === "L") { const d = hyp(s.b[0] - s.a[0], s.b[1] - s.a[1]) || 1; return { p: s.a, dir: [(s.b[0] - s.a[0]) / d, (s.b[1] - s.a[1]) / d] }; }
   return { p: s.a, dir: s.ccw ? [-Math.sin(s.a0), Math.cos(s.a0)] : [Math.sin(s.a0), -Math.cos(s.a0)] };
 }
-export function gcode(part, placements, opt) {
-  const { feed, pierceS, leadIn = 2, thickness = 0, dwell = "sec" } = opt;
+// placements: flat array of {x,y,rot} (one sheet) or an array of such arrays (one per sheet, whole nest).
+export function gcode(part, placementsIn, opt) {
+  const { feed, pierceS, thickness = 0, dwell = "sec" } = opt;
+  const leadIn = Number.isFinite(+opt.leadIn) ? Math.max(0, +opt.leadIn) : 2;
+  if (part.missingPierce && !opt.allowPartial) throw new Error("G-code blocked: " + part.missingPierce + " of " + part.pierces + " contours have no position (AI could not read them). Upload the DXF for exact geometry.");
+  const groups = Array.isArray(placementsIn[0]) ? placementsIn : [placementsIn];
+  const nParts = groups.reduce((s, g) => s + g.length, 0);
   const clean = v => String(v == null ? "" : v).replace(/[^A-Za-z0-9 ._-]/g, "").slice(0, 40);
   const title = clean(opt.title || "PART"), material = clean(opt.material);
   const dw = dwell === "ms" ? "G4 P" + Math.round(pierceS * 1000) : dwell === "siemens" ? "G4 F" + pierceS.toFixed(2) : "G4 P" + pierceS.toFixed(2);
@@ -377,11 +387,15 @@ export function gcode(part, placements, opt) {
   o.push("(!!! UNVERIFIED PROGRAM - SIMULATE AND VERIFY ON THE CONTROL BEFORE RUNNING !!!)");
   o.push("(GENERIC ISO G-CODE. M03 = BEAM ON, M05 = BEAM OFF. ADAPT M-CODES/TECH TABLE TO YOUR MACHINE)");
   o.push("(NOMINAL PATH, NO KERF COMPENSATION APPLIED - SET G41/G42 KERF ON THE CONTROL IF REQUIRED)");
-  o.push("(MATERIAL " + material.toUpperCase() + "  T=" + thickness + "MM  PARTS " + placements.length + ")");
+  o.push("(MATERIAL " + material.toUpperCase() + "  T=" + thickness + "MM  PARTS " + nParts + "  SHEETS " + groups.length + ")");
+  if (opt.note) o.push("(" + clean(opt.note).toUpperCase() + ")");
+  o.push("(LEAD-IN " + leadIn + " MM LINEAR ON THE SCRAP SIDE, PIERCE OFF THE CONTOUR; NO LEAD-OUT / OVERBURN)");
   if (part.missingPierce) o.push("(WARNING: " + part.missingPierce + " FEATURE(S) WITHOUT A READABLE POSITION ARE NOT PROGRAMMED)");
   o.push("(DWELL DIALECT: " + (dwell === "ms" ? "G4 P = MILLISECONDS (FANUC-TYPE)" : dwell === "siemens" ? "G4 F = SECONDS (SIEMENS)" : "G4 P = SECONDS (LINUXCNC/MACH)") + ")", "(NO WORK OFFSET SET: ADD G54 / ZERO AS REQUIRED)", "G21 G90 G94 G17 G40", "F" + Math.round(feed));
   let n = 0;
-  placements.forEach((p, pi) => {
+  groups.forEach((placements, gi) => {
+   if (groups.length > 1) { if (gi) o.push("M00 (LOAD NEXT SHEET, THEN CYCLE START)"); o.push("(SHEET " + (gi + 1) + " OF " + groups.length + ", " + placements.length + " PARTS)"); }
+   placements.forEach((p, pi) => {
     o.push("(PART " + (pi + 1) + (p.rot ? " ROT 90" : "") + ")");
     for (const c0 of placedContours(part, p)) {
       const c = c0; c.cw = c.hole ? true : c.area < 0;
@@ -398,6 +412,7 @@ export function gcode(part, placements, opt) {
       }
       o.push("M05"); n++;
     }
+   });
   });
   o.push("G0 X0 Y0", "M30", "%");
   return o.join("\n");

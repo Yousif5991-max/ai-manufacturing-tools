@@ -14,7 +14,10 @@ function hdrs(res) {
   res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN"); res.setHeader("Content-Security-Policy", CSP);
 }
-http.createServer(async (req, res) => {
+process.on("unhandledRejection", e => console.error("unhandledRejection", e && e.message));
+process.on("uncaughtException", e => console.error("uncaughtException", e && e.message));
+http.createServer((req, res) => { handle(req, res).catch(e => { console.error(e && e.message); if (!res.headersSent) { res.statusCode = e instanceof URIError ? 400 : 500; res.end(e instanceof URIError ? "bad request" : "server error"); } else res.end(); }); }).listen(process.env.PORT || 3000, "0.0.0.0", () => console.log("listening on " + (process.env.PORT || 3000)));
+async function handle(req, res) {
   hdrs(res);
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/api/")) {
@@ -41,4 +44,4 @@ http.createServer(async (req, res) => {
   if (!fs.existsSync(p)) { res.statusCode = 404; return res.end("not found"); }
   res.setHeader("Content-Type", types[path.extname(p)] || "application/octet-stream");
   fs.createReadStream(p).pipe(res);
-}).listen(process.env.PORT || 3000, "0.0.0.0", () => console.log("listening on " + (process.env.PORT || 3000)));
+}

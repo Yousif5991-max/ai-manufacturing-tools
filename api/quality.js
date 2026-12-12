@@ -68,13 +68,19 @@ export default async function handler(req, res) {
     // Normalise PFMEA maths server-side so numbers are always consistent.
     if (data.pfmea && (typeof data.pfmea !== "object" || Array.isArray(data.pfmea))) data.pfmea = null;
     const p = data.pfmea || {};
-    const n = v => Math.min(10, Math.max(1, Math.round(Number(v) || 1)));
+    // missing / invalid ratings are treated as 10 (worst case) and flagged, never silently 1
+    let unrated = false;
+    const n = (v, dflt = 10) => { const x = Math.round(Number(v)); if (Number.isFinite(x) && x >= 1 && x <= 10) return x; unrated = true; return dflt; };
     if (data.pfmea) {
       p.severity = n(p.severity); p.occurrence = n(p.occurrence); p.detection = n(p.detection);
       p.rpn = p.severity * p.occurrence * p.detection;
-      p.revised_severity = n(p.revised_severity ?? p.severity); p.revised_occurrence = n(p.revised_occurrence); p.revised_detection = n(p.revised_detection);
+      p.revised_severity = n(p.revised_severity, p.severity); p.revised_occurrence = n(p.revised_occurrence, p.occurrence); p.revised_detection = n(p.revised_detection, p.detection);
       p.revised_rpn = p.revised_severity * p.revised_occurrence * p.revised_detection;
+      p.unrated = unrated;
     }
+    // clamp due dates (0-365 days) so the front end can never be crashed by huge values
+    const days = v => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.min(365, Math.max(0, x)) : 14; };
+    for (const k of ["d3_containment", "d5_corrective_actions", "d6_implementation", "d7_preventive_actions"]) data[k] = (Array.isArray(data[k]) ? data[k] : []).slice(0, 30).filter(a => a && typeof a === "object").map(a => ({ ...a, due_days: days(a.due_days) }));
     res.status(200).json({ report: data, meta });
   } catch (e) { sendError(res, e); }
 }

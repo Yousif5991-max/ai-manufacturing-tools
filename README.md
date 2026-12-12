@@ -47,6 +47,9 @@ Import the repo in Vercel (framework preset "Other", no build command), add the 
 ### Railway / any Node host
 `npm start` runs `server.mjs` (static files + `/api`), binds to `PORT`; set `INTERFAZE_API_KEY` as a service variable. `railway.json` sets the start command and `/api/health` health check.
 
+### Cloudflare Workers / Pages
+`node scripts/build-worker.mjs` builds `worker/bundle/_worker.js` (pages, API and samples in one file, same behaviour as `server.mjs`). Deploy it as a Worker (compatibility flag `nodejs_compat`, secret `INTERFAZE_API_KEY`, optional Rate Limiting binding `RL`) or as the `_worker.js` of a Pages project. `node tests/robustness.test.mjs` checks bad-URL handling and the tracker-import regexes.
+
 ## Samples
 `samples/` contains a test drawing (`MB-204-drawing.pdf`, 160 × 90 mm S235JR bracket, 3 mm, 120 pcs), the same part as DXF, and three NCR CSV data sets.
 

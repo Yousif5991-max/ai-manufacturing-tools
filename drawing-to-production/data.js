@@ -18,28 +18,32 @@ const TABLES = {
 };
 
 export const MATERIALS = {
-  mild_steel: { label: "Mild steel (S235 / DC01)", density: 7.85, price: 37, priceNote: "cold-rolled sheet, market tonnage 37,000 EGP/t (2026-11-05)" },
+  mild_steel: { label: "Mild steel (S235 / DC01)", density: 7.85, price: 37, priceHR: 32, priceNote: "cold-rolled sheet ≤ 3 mm 37 EGP/kg, hot-rolled 2–12 mm 32 EGP/kg (market tonnage, 2026-11-05); used by thickness" },
   galvanized: { label: "Galvanized steel (DX51D+Z)", density: 7.85, price: 40, priceNote: "galvanized 0.5–2 mm, market tonnage 40,000 EGP/t (2026-11)", noTable: "No galvanized speed data: mild-steel N2 rows are used." },
   stainless: { label: "Stainless steel (304)", density: 7.90, price: 187, priceNote: "304 dealer retail ≈ 187 EGP/kg (2026-12-12)" },
-  aluminium: { label: "Aluminium (5052 / 5754)", density: 2.68, price: 227, priceNote: "Al coil ex-works 227 EGP/kg excl. VAT (2026-12-12)", noTable: "No 5052-specific data: generic aluminium rows are used." },
+  aluminium: { label: "Aluminium (5052 / 5754)", density: 2.68, price: 355, priceNote: "Al plate/sheet dealer retail ≈ 355 EGP/kg, VAT status unknown (2026-12-12); coil ex-works was 227 EGP/kg excl. VAT", noTable: "No 5052-specific data: generic aluminium rows are used." },
 };
 
-function tableFor(fam, t) {
+function tableFor(fam, t, gasPref) {
   if (fam === "stainless") return TABLES.stainless_N2;
   if (fam === "aluminium") return TABLES.aluminium_N2;
   if (fam === "galvanized") return TABLES.mild_steel_N2;
-  return t <= 2 ? TABLES.mild_steel_N2 : TABLES.mild_steel_O2;
+  // mild steel: user choice, else O2 from 2 mm up (the reference has no N2 mild-steel rows above 2 mm)
+  if (gasPref === "N2") return TABLES.mild_steel_N2;
+  if (gasPref === "O2") return TABLES.mild_steel_O2;
+  return t < 2 ? TABLES.mild_steel_N2 : TABLES.mild_steel_O2;
 }
 // Returns catalogue speed (m/min), pierce time (s), gas and any warnings for a material/thickness combination.
-export function processLookup(fam, t) {
-  const tb = tableFor(fam, t), rows = tb.rows, warnings = [];
+export function processLookup(fam, t, gasPref = "auto") {
+  const tb = tableFor(fam, t, gasPref), rows = tb.rows, warnings = [];
+  let outOfRange = false;
   if (MATERIALS[fam] && MATERIALS[fam].noTable) warnings.push(MATERIALS[fam].noTable);
   let speed, pierce, estimate = false;
   const exact = rows.find(r => Math.abs(r[0] - t) < 1e-9);
   if (exact) { speed = exact[1]; pierce = exact[2]; if (exact[3]) warnings.push(t + " mm is a sample-cut-only thickness for this source: avoid for quoting."); }
   else if (t < rows[0][0] || t > rows[rows.length - 1][0]) {
     const r = t < rows[0][0] ? rows[0] : rows[rows.length - 1];
-    speed = r[1]; pierce = r[2]; estimate = true;
+    speed = r[1]; pierce = r[2]; estimate = true; outOfRange = true;
     warnings.push("No table row for " + t + " mm (" + tb.gas + "): nearest row " + r[0] + " mm used. Time a real part to confirm.");
   } else {
     let i = 0; while (rows[i + 1][0] < t) i++;
@@ -48,7 +52,7 @@ export function processLookup(fam, t) {
     pierce = a[2] + f * (b[2] - a[2]); estimate = true;
     warnings.push("Speed for " + t + " mm interpolated between " + a[0] + " and " + b[0] + " mm rows (estimate).");
   }
-  return { speed, pierce: Math.round(pierce * 100) / 100, gas: tb.gas, estimate, warnings };
+  return { speed, pierce: Math.round(pierce * 100) / 100, gas: tb.gas, estimate, warnings, outOfRange };
 }
 
 export const SHEETS = [

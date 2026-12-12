@@ -12,9 +12,13 @@ const MAX_HITS = Number(process.env.RATE_LIMIT_PER_10MIN || 20);
 const DAILY_CAP = Number(process.env.DAILY_AI_CAP || 400);
 const daily = { day: "", n: 0 };
 
+// Client IP from the platform's trusted header: Vercel / Cloudflare overwrite theirs; for generic proxies use the LAST hop (appended by our own proxy), never the first (client-supplied).
 export function clientIp(req) {
-  const xf = req.headers["x-forwarded-for"];
-  return (Array.isArray(xf) ? xf[0] : (xf || "")).split(",")[0].trim() || "unknown";
+  const h = req.headers, one = v => (Array.isArray(v) ? v[0] : v || "").toString().trim();
+  const direct = one(h["cf-connecting-ip"]) || one(h["x-vercel-forwarded-for"]).split(",")[0].trim() || one(h["x-real-ip"]);
+  if (direct) return direct;
+  const parts = one(h["x-forwarded-for"]).split(",").map(s => s.trim()).filter(Boolean);
+  return parts[parts.length - 1] || "unknown";
 }
 
 function originAllowed(req) {
@@ -43,10 +47,6 @@ export function guard(req, res, { maxBytes = 4_200_000 } = {}) {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
   const arr = (hits.get(ip) || []).filter(t => now - t < WINDOW_MS);
   if (arr.length >= MAX_HITS) { res.status(429).json({ error: "Too many requests, please wait a few minutes." }); return false; }
-  // per-instance daily circuit breaker (defence in depth; set a provider spend cap / Vercel Firewall rule for real limits)
-  const day = new Date().toISOString().slice(0, 10);
-  if (daily.day !== day) { daily.day = day; daily.n = 0; }
-  if (++daily.n > DAILY_CAP) { res.status(503).json({ error: "Daily AI quota reached, please try again tomorrow." }); return false; }
   arr.push(now); hits.set(ip, arr);
   if (!process.env.INTERFAZE_API_KEY) { res.status(500).json({ error: "Server is missing INTERFAZE_API_KEY" }); return false; }
   return true;
@@ -65,6 +65,10 @@ export function parseJsonLoose(text) {
 }
 
 export async function callInterfaze({ system, content, maxTokens = 8000, temperature = 0.2, timeoutMs = 110_000 }) {
+  // per-instance daily circuit breaker, counted only for requests that actually reach the provider (set a provider spend cap for real limits)
+  const day = new Date().toISOString().slice(0, 10);
+  if (daily.day !== day) { daily.day = day; daily.n = 0; }
+  if (++daily.n > DAILY_CAP) { const err = new Error("Daily AI quota reached, please try again tomorrow."); err.status = 503; err.safe = true; throw err; }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   const t0 = Date.now();
@@ -108,11 +112,12 @@ export function sendError(res, e) {
 export const clip = (s, n) => (typeof s === "string" ? s.slice(0, n) : "");
 
 // Strict upload check: MIME allow-list + magic bytes + decoded size. Returns the normalised MIME type or null.
+const ascii = (b, a, z) => String.fromCharCode(...b.slice(a, z));
 const MAGIC = {
   "image/png": b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
   "image/jpeg": b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
-  "image/webp": b => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP",
-  "application/pdf": b => b.toString("latin1", 0, 5) === "%PDF-",
+  "image/webp": b => ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP",
+  "application/pdf": b => ascii(b, 0, 5) === "%PDF-",
 };
 export function checkUpload(u, allowed, maxBytes = 3_400_000) {
   if (typeof u !== "string" || u.length > maxBytes * 1.4) return null;
@@ -120,7 +125,8 @@ export function checkUpload(u, allowed, maxBytes = 3_400_000) {
   if (!m) return null;
   const mime = m[1].toLowerCase() === "image/jpg" ? "image/jpeg" : m[1].toLowerCase();
   if (!allowed.includes(mime)) return null;
-  const head = Buffer.from(u.slice(m[0].length, m[0].length + 24), "base64");
+  let head;
+  try { head = Uint8Array.from(atob(u.slice(m[0].length, m[0].length + 24)), c => c.charCodeAt(0)); } catch { return null; }
   if (!MAGIC[mime](head)) return null;
   const decoded = Math.floor((u.length - m[0].length) * 3 / 4);
   if (decoded > maxBytes) return null;

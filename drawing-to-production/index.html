@@ -29,7 +29,7 @@ body[data-print="quote"] .wrap>*:not(#quoteSec){display:none!important}
  <div class="card"><h2>2 · Part data <span id="conf"></span></h2>
   <div class="row r2"><label>Part name<input id="pName"></label><label>Drawing no.<input id="pDwg"></label></div>
   <div class="row r2"><label>Material family<select id="pFam"></select></label><label>Grade / spec<input id="pMat"></label></div>
-  <div class="row r3"><label>Thickness (mm)<input id="pT" type="number" step="0.1" min="0.3" value="2"></label><label>Quantity<input id="pQty" type="number" min="1" value="10"></label><label>Bends<input id="pBends" type="number" min="0" value="0"></label></div>
+  <div class="row r3"><label>Thickness (mm)<input id="pT" type="number" step="0.1" min="0.3" max="30" value="2"></label><label>Quantity<input id="pQty" type="number" min="1" value="10"></label><label>Bends<input id="pBends" type="number" min="0" value="0"></label></div>
   <div class="row r2"><label>Width (mm)<input id="pW" type="number" step="0.1" disabled></label><label>Height (mm)<input id="pH" type="number" step="0.1" disabled></label></div>
   <div id="manualRect" class="small muted">Geometry comes from the drawing. For PDF/images without readable size, enter width/height after analysis.</div>
  </div>
@@ -37,6 +37,7 @@ body[data-print="quote"] .wrap>*:not(#quoteSec){display:none!important}
   <div class="row r2"><label>Sheet size<select id="sheet"></select></label><label>Part gap (mm)<input id="gap" type="number" value="5" min="0" step="0.5"></label></div>
   <div class="row r3"><label>Sheet margin<input id="margin" type="number" value="10" min="0"></label><label>Rotate 90°<select id="rot"><option value="1">Allowed</option><option value="0">No (grain)</option></select></label><label>Catalogue m/min<input id="speed" type="number" step="0.1"></label></div>
   <div class="row r2"><label>Job-average factor<input id="factor" type="number" step="0.05" min="0.1" max="1.5"></label><label>Laser<input value="Generic 3 kW fiber" disabled></label></div>
+  <div class="row r3"><label>Assist gas<select id="gasSel"><option value="auto">Auto (O2 ≥ 2 mm steel)</option><option value="O2">O2</option><option value="N2">N2</option></select></label><label>Gas EGP/hour<input id="rGas" type="number" step="5" placeholder="auto: O2 60 / N2 250"></label><label>G-code dwell<select id="dwell"><option value="sec">G4 P seconds (LinuxCNC/Mach)</option><option value="ms">G4 P milliseconds (Fanuc)</option><option value="siemens">G4 F seconds (Siemens)</option></select></label></div>
   <div class="row r3"><label>Material EGP/kg<input id="rMat" type="number" step="1"></label><label>Laser EGP/hour<input id="rMach" type="number" step="10"></label><label>Setup EGP/order<input id="rSetup" type="number" step="10"></label></div>
   <div class="row r4"><label>Bend EGP/hit<input id="rBend" type="number" value="4" step="0.5"></label><label>Finish EGP/pc<input id="rFin" type="number" value="0" step="0.5"></label><label>Margin %<input id="rMargin" type="number" step="1"></label><label>VAT %<input id="rVat" type="number" step="1"></label></div>
   <div class="row r2"><label>Charge material by<select id="matMode"><option value="nest">Nested area per part</option><option value="sheets">Full sheets used</option></select></label><label>Customer (for quote)<input id="cust" placeholder="Customer name"></label></div>

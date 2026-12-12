@@ -44,6 +44,9 @@ node tests/geometry.test.mjs
 ## Deploy (Vercel)
 Import the repo in Vercel (framework preset "Other", no build command), add the env var `INTERFAZE_API_KEY`, deploy. Optional env: `ALLOWED_ORIGINS` (comma-separated extra origins), `RATE_LIMIT_PER_10MIN`, `INTERFAZE_MODEL`.
 
+### Railway / any Node host
+`npm start` runs `server.mjs` (static files + `/api`), binds to `PORT`; set `INTERFAZE_API_KEY` as a service variable. `railway.json` sets the start command and `/api/health` health check.
+
 ## Samples
 `samples/` contains a test drawing (`MB-204-drawing.pdf`, 160 × 90 mm S235JR bracket, 3 mm, 120 pcs), the same part as DXF, and three NCR CSV data sets.
 

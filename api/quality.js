@@ -1,4 +1,4 @@
-import { guard, callInterfaze, sendError, clip, dataUrlOk } from "./_lib.js";
+import { guard, callInterfaze, sendError, clip, checkUpload, num, str } from "./_lib.js";
 
 const SYSTEM = `You are a senior Quality Engineer (IATF 16949 / ISO 9001, AIAG-VDA FMEA, Six Sigma Black Belt) at a sheet-metal fabrication plant
 (fiber/CO2 laser cutting, CNC punching, press-brake bending, welding, powder coating, zinc plating).
@@ -51,16 +51,22 @@ export default async function handler(req, res) {
       "Description:", ncr,
     ];
     if (b.measurements) lines.push("", "Measurements / notes:", clip(b.measurements, 6000));
-    if (b.stats) lines.push("", "Statistics computed by the app from the uploaded CSV (trust these numbers):", clip(JSON.stringify(b.stats), 4000));
+    if (b.stats && typeof b.stats === "object") {
+      const s = {}; for (const k of ["column", "n", "mean", "sd", "sigma_within", "min", "max", "LSL", "nominal", "USL", "out_of_spec", "pct_out", "Cp", "Cpk", "Pp", "Ppk", "first_half_mean", "second_half_mean", "shift_between_halves"]) if (b.stats[k] != null) s[k] = k === "column" ? str(b.stats[k], 60) : num(b.stats[k], -1e9, 1e9);
+      if (Array.isArray(b.stats.values_preview)) s.values_preview = b.stats.values_preview.slice(0, 60).map(v => num(v, -1e9, 1e9)).filter(v => v != null);
+      lines.push("", "Statistics computed by the app from the uploaded CSV (trust these numbers):", JSON.stringify(s));
+    }
     lines.push("", "Today's date: " + new Date().toISOString().slice(0, 10));
     const content = [{ type: "text", text: lines.join("\n") }];
     if (b.image) {
-      if (!dataUrlOk(b.image, ["image/"])) return res.status(400).json({ error: "Photo must be an image." });
+      const up = checkUpload(b.image, ["image/png", "image/jpeg", "image/webp"]);
+      if (!up) return res.status(415).json({ error: "Photo must be a PNG/JPG/WebP image (max 3.4 MB)." });
       content.push({ type: "text", text: "Photo of the defect is attached. Describe what you see and use it as evidence." });
-      content.push({ type: "image_url", image_url: { url: b.image } });
+      content.push({ type: "image_url", image_url: { url: up.data } });
     }
     const { data, meta } = await callInterfaze({ system: SYSTEM, content, maxTokens: 9000 });
     // Normalise PFMEA maths server-side so numbers are always consistent.
+    if (data.pfmea && (typeof data.pfmea !== "object" || Array.isArray(data.pfmea))) data.pfmea = null;
     const p = data.pfmea || {};
     const n = v => Math.min(10, Math.max(1, Math.round(Number(v) || 1)));
     if (data.pfmea) {

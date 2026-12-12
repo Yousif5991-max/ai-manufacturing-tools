@@ -110,7 +110,7 @@ function fillFields(x) {
   if (+x.thickness_mm > 0) $("#pT").value = +x.thickness_mm;
   else { const m = S.fileName.match(/(\d+(?:[.,]\d+)?)\s*mm/i); if (m) $("#pT").value = m[1].replace(",", "."); }
   if (+x.quantity > 0) $("#pQty").value = Math.round(+x.quantity);
-  const bends = (x.bends || []).reduce((s, b) => s + (+b.count || 1), 0) || (S.part && S.part.bendLines) || 0;
+  const bends = (x.bends || []).reduce((s, b) => s + (Number.isFinite(+b.count) ? +b.count : 0), 0) || (S.part && S.part.bendLines) || 0;
   $("#pBends").value = bends;
   $("#conf").innerHTML = x.confidence ? '<span class="pill ' + (x.confidence === "high" ? "Verified" : x.confidence === "medium" ? "In-progress" : "Open") + '">AI confidence: ' + esc(x.confidence) + "</span>" : "";
   S.speedTouched = false; S.rateTouched = false; syncDefaults();
@@ -142,6 +142,9 @@ function recompute() {
     travel = first.travel;
   }
   const placed = Math.max(1, N.placed);
+  // features without a readable position are not in the nest geometry: add their cutting + piercing time explicitly
+  const missS = (p.missingLen || 0) / I.speed * 60 + (p.missingPierce || 0) * (I.pierce + 0.3);
+  if (N.placed) secs += missS * N.placed;
   const tPart = N.placed ? secs / placed : p.cutLength / I.speed * 60 + p.pierces * (I.pierce + 0.3);
   const kgNet = p.netArea * I.t * I.m.density / 1e6;
   const kgNest = (p.width + I.gap) * (p.height + I.gap) * I.t * I.m.density / 1e6;
@@ -177,6 +180,11 @@ function recompute() {
     ["Pierce time", fmt(I.pierce, 2) + " s", "low-confidence estimate"],
   ].map(r => "<tr><td>" + r[0] + '</td><td class="num">' + esc(r[1]) + '</td><td class="small muted">' + r[2] + "</td></tr>").join("");
   $("#geoWarn").innerHTML = p.warnings.length ? '<div class="warnbox">' + p.warnings.map(esc).join("<br>") + "</div>" : '<div class="okbox">Geometry closed and consistent' + (S.kind === "dxf" ? " (measured from DXF)." : " (reconstructed from AI-read dimensions).") + "</div>";
+  const minHoleFactor = I.fam === "mild_steel" || I.fam === "galvanized" ? 1 : 1.5;
+  const procW = I.lookup.warnings.slice();
+  if (isFinite(p.smallestFeature) && p.smallestFeature < minHoleFactor * I.t) procW.push("Smallest inner feature " + fmt(p.smallestFeature, 2) + " mm is below " + minHoleFactor + " × thickness: check laser feasibility (pierce/lead-in may damage the part).");
+  if (p.missingPierce) procW.push(p.missingPierce + " feature(s) without position: included in time and cost, NOT in nest view or G-code.");
+  I.lookup = { ...I.lookup, warnings: procW };
   $("#procWarn").innerHTML = I.lookup.warnings.length ? '<div class="warnbox">' + I.lookup.warnings.map(esc).join("<br>") + "</div>" : "";
   drawPart(); 
   $("#sheetPick").innerHTML = N.sheets.map((s, i) => '<option value="' + i + '">' + (i + 1) + " / " + N.sheets.length + " (" + s.placements.length + " pcs)</option>").join("");
@@ -221,7 +229,7 @@ function drawGcode() {
   const lines = code.split("\n");
   $("#gcode").textContent = lines.length > 1200 ? lines.slice(0, 1200).join("\n") + "\n(... " + (lines.length - 1200) + " more lines in the download ...)" : code;
 }
-$("#gDl").addEventListener("click", () => { if (!S.gcode) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([S.gcode], { type: "text/plain" })); a.download = (($("#pName").value || "part").replace(/\W+/g, "_")) + ".nc"; a.click(); });
+$("#gDl").addEventListener("click", () => { if (!S.gcode) return; if (S.kind !== "dxf" && !confirm("This program was built from AI-read dimensions (not exact CAD). Verify every dimension and simulate before use. Download anyway?")) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([S.gcode], { type: "text/plain" })); a.download = (($("#pName").value || "part").replace(/\W+/g, "_")) + ".nc"; a.click(); });
 $("#gCopy").addEventListener("click", () => S.gcode && navigator.clipboard.writeText(S.gcode).then(() => banner(B, "G-code copied.", "ok")));
 
 // ---------- AI panel ----------
@@ -232,7 +240,7 @@ function renderAI() {
     row("Part", esc(x.part_name)) + row("Drawing / rev", esc([x.drawing_number, x.revision].filter(Boolean).join(" rev "))) + row("Material", esc(x.material)) +
     row("Thickness", x.thickness_mm != null ? esc(x.thickness_mm) + " mm" : "") + row("Quantity", esc(x.quantity)) +
     row("Overall size", x.overall_width_mm ? esc(x.overall_width_mm) + " × " + esc(x.overall_height_mm) + " mm" : "") +
-    row("Holes", (x.holes || []).map(o => esc(o.count) + "× Ø" + esc(o.diameter_mm) + (o.tolerance ? " (" + esc(o.tolerance) + ")" : "") + (o.centers ? ' <span class="muted small">@ ' + o.centers.map(c => "(" + c.join(", ") + ")").join(" ") + "</span>" : "")).join("<br>")) +
+    row("Holes", (x.holes || []).map(o => esc(o.count) + "× Ø" + esc(o.diameter_mm) + (o.tolerance ? " (" + esc(o.tolerance) + ")" : "") + (Array.isArray(o.centers) ? ' <span class="muted small">@ ' + o.centers.filter(Array.isArray).map(c => "(" + c.map(v => esc(fmt(+v, 1))).join(", ") + ")").join(" ") + "</span>" : "")).join("<br>")) +
     row("Slots", (x.slots || []).map(o => esc(o.count) + "× " + esc(o.length_mm) + " × " + esc(o.width_mm)).join("<br>")) +
     row("Cut-outs", (x.cutouts || []).map(o => esc(o.count) + "× " + esc(o.shape) + " " + esc(o.width_mm || "") + (o.height_mm ? " × " + esc(o.height_mm) : "")).join("<br>")) +
     row("Bends", (x.bends || []).map(o => esc(o.count) + "× " + esc(o.angle_deg ?? "?") + "° R" + esc(o.inner_radius_mm ?? "?")).join("<br>")) +

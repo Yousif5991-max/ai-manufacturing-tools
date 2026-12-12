@@ -60,7 +60,7 @@ function refreshStats() {
     ...Object.fromEntries(Object.entries(st).map(([k, v]) => [k, typeof v === "number" ? +v.toFixed(4) : v])) , values_preview: col.values.slice(0, 60) };
   const cap = st.Cpk != null ? '<span class="pill ' + (st.Cpk >= 1.33 ? "Verified" : st.Cpk >= 1 ? "In-progress" : "Open") + '">Cpk ' + fmt(st.Cpk, 2) + "</span>" : "";
   $("#stats").innerHTML = '<div style="margin-top:8px">' + runChart(col.values, lsl, usl, st) + "</div>" +
-    '<table><tr><th>n</th><th class="num">Mean</th><th class="num">σ (overall)</th><th class="num">Min / Max</th><th class="num">Out of spec</th><th class="num">Cp / Cpk</th></tr><tr><td>' + st.n + '</td><td class="num">' + fmt(st.mean, 3) + '</td><td class="num">' + fmt(st.sd, 4) + '</td><td class="num">' + fmt(st.min, 3) + " / " + fmt(st.max, 3) + '</td><td class="num">' + (st.out_of_spec != null ? st.out_of_spec + " (" + fmt(st.pct_out, 1) + "%)" : "—") + '</td><td class="num">' + (st.Cp != null ? fmt(st.Cp, 2) + " / " : "") + (st.Cpk != null ? fmt(st.Cpk, 2) : "—") + "</td></tr></table>" +
+    '<table><tr><th>n</th><th class="num">Mean</th><th class="num">σ (overall)</th><th class="num">Min / Max</th><th class="num">Out of spec</th><th class="num">Cp / Cpk</th></tr><tr><td>' + esc(st.n) + '</td><td class="num">' + fmt(st.mean, 3) + '</td><td class="num">' + fmt(st.sd, 4) + '</td><td class="num">' + fmt(st.min, 3) + " / " + fmt(st.max, 3) + '</td><td class="num">' + (st.out_of_spec != null ? st.out_of_spec + " (" + fmt(st.pct_out, 1) + "%)" : "—") + '</td><td class="num">' + (st.Cp != null ? fmt(st.Cp, 2) + " / " : "") + (st.Cpk != null ? fmt(st.Cpk, 2) : "—") + "</td></tr></table>" +
     '<div class="small muted">' + cap + " Cp/Cpk use σ within (moving range / 1.128); Pp/Ppk use overall σ. Shift between halves: " + fmt(st.shift_between_halves, 4) + "</div>";
 }
 async function loadCSVText(text, name, pick) {
@@ -150,7 +150,7 @@ function renderReport() {
   if (arr(r.assumptions).length) h += '<div class="warnbox"><strong>Assumptions made by the AI:</strong>' + li(r.assumptions) + "</div>";
   h += '<div class="d-sec"><h3><span class="dn">D1</span>Team</h3>' + tbl(r.d1_team, [["Role", x => "<strong>" + esc(x.role) + "</strong>"], ["Responsibility", x => esc(x.responsibility)]]) + "</div>";
   h += '<div class="d-sec"><h3><span class="dn">D2</span>Problem description</h3><p><strong>' + esc(d2.statement) + '</strong></p><div class="tbl-wrap"><table>' + [["What", d2.what], ["Where", d2.where], ["When", d2.when], ["Who", d2.who], ["How detected", d2.how_detected], ["How many", d2.how_many], ["Is / is not", d2.is_not]].map(([k, v]) => "<tr><th style=\"width:150px\">" + k + "</th><td>" + esc(v) + "</td></tr>").join("") + "</table></div>";
-  if (S.input.stats) { const st = S.input.stats; h += '<p class="small"><strong>Data (' + esc(st.column) + "):</strong> n=" + st.n + ", mean " + fmt(st.mean, 3) + ", σ " + fmt(st.sd, 4) + ", range " + fmt(st.min, 3) + "–" + fmt(st.max, 3) + (st.out_of_spec != null ? ", out of spec " + st.out_of_spec + " (" + fmt(st.pct_out, 1) + "%)" : "") + (st.Cpk != null ? ", Cpk " + fmt(st.Cpk, 2) : "") + "</p>"; }
+  if (S.input.stats) { const st = S.input.stats; h += '<p class="small"><strong>Data (' + esc(st.column) + "):</strong> n=" + esc(st.n) + ", mean " + fmt(st.mean, 3) + ", σ " + fmt(st.sd, 4) + ", range " + fmt(st.min, 3) + "–" + fmt(st.max, 3) + (st.out_of_spec != null ? ", out of spec " + esc(st.out_of_spec) + " (" + fmt(st.pct_out, 1) + "%)" : "") + (st.Cpk != null ? ", Cpk " + fmt(st.Cpk, 2) : "") + "</p>"; }
   if (r.measurement_insight) h += '<p class="small"><strong>Measurement insight:</strong> ' + esc(r.measurement_insight) + "</p>";
   h += "</div>";
   h += '<div class="d-sec"><h3><span class="dn">D3</span>Containment</h3>' + tbl(r.d3_containment, [["Action", x => esc(x.action)], ["Owner", x => esc(x.owner)], ["Due", due], ["Verification", x => esc(x.verification)]]) + "</div>";
@@ -178,6 +178,13 @@ window.addEventListener("afterprint", () => delete document.body.dataset.print);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const store = list => localStorage.setItem(KEY, JSON.stringify(list));
 const STATUSES = ["Open", "In-progress", "Done", "Verified"];
+// strict schema for imported tracker items (prevents stored XSS / broken state from crafted files)
+function validItem(x) {
+  if (!x || typeof x !== "object" || !/^CAPA-d{8}-d{3}$/.test(String(x.id))) return null;
+  const s = (v, n) => String(v ?? "").slice(0, n);
+  const actions = (Array.isArray(x.actions) ? x.actions : []).slice(0, 60).map((a, i) => ({ i, type: s(a && a.type, 60), action: s(a && a.action, 600), owner: s(a && a.owner, 80), due: /^d{4}-d{2}-d{2}$/.test(a && a.due) ? a.due : today(), status: STATUSES.includes(a && a.status) ? a.status : "Open", verification: s(a && a.verification, 400) }));
+  return { id: x.id, title: s(x.title, 200), severity: ["Critical", "Major", "Minor"].includes(x.severity) ? x.severity : "", created: /^d{4}-d{2}-d{2}$/.test(x.created) ? x.created : today(), input: x.input && typeof x.input === "object" ? x.input : {}, report: x.report && typeof x.report === "object" ? x.report : {}, meta: {}, actions };
+}
 function saveCapa() {
   const list = load(), r = S.report, base = (S.input && S.input.date) || today();
   if (S.currentId) { const it = list.find(x => x.id === S.currentId); if (it) { it.report = r; it.input = S.input; it.meta = S.meta; store(list); renderTracker(); banner(B, "CAPA updated in tracker.", "ok"); return; } }
@@ -197,7 +204,7 @@ function renderTracker() {
     const closed = n && done === n;
     return '<div class="capa-item" data-id="' + esc(it.id) + '"><div class="h"><div><strong>' + esc(it.id) + "</strong> " + (closed ? '<span class="pill Verified">Closed</span>' : '<span class="pill Open">Open</span>') + (overdue ? ' <span class="pill likely">' + overdue + " overdue</span>" : "") + '<div class="small">' + esc(it.title) + '</div></div><div class="btns"><button class="sm" data-act="open">Open</button><button class="sm ghost" data-act="toggle">Actions</button><button class="sm danger" data-act="del">✕</button></div></div>' +
       '<div class="progress"><i style="width:' + (n ? (100 * prog / n) : 0) + '%"></i></div><div class="small muted">' + prog + "/" + n + " actions done · " + done + " verified · created " + esc(it.created) + "</div>" +
-      '<div class="trk-actions" hidden><div class="tbl-wrap"><table><tr><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr>' + it.actions.map(a => "<tr><td><span class=\"small muted\">" + esc(a.type) + "</span><br>" + esc(a.action) + "</td><td class=\"small\">" + esc(a.owner) + '</td><td class="small">' + esc(a.due) + '</td><td><select data-i="' + a.i + '">' + STATUSES.map(s => "<option" + (s === a.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select></td></tr>").join("") + "</table></div>" +
+      '<div class="trk-actions" hidden><div class="tbl-wrap"><table><tr><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr>' + it.actions.map(a => "<tr><td><span class=\"small muted\">" + esc(a.type) + "</span><br>" + esc(a.action) + "</td><td class=\"small\">" + esc(a.owner) + '</td><td class="small">' + esc(a.due) + '</td><td><select data-i="' + esc(a.i) + '">' + STATUSES.map(s => "<option" + (s === a.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select></td></tr>").join("") + "</table></div>" +
       (closed ? '<div class="okbox small">All actions verified: CAPA can be formally closed (D8).</div>' : "") + "</div></div>";
   }).join("");
 }
@@ -216,5 +223,5 @@ $("#tracker").addEventListener("change", e => {
   if (open) document.querySelector('.capa-item[data-id="' + id + '"] .trk-actions').hidden = false;
 });
 $("#trkExport").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 2)], { type: "application/json" })); a.download = "capa-tracker-" + today() + ".json"; a.click(); });
-$("#trkImport").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const data = JSON.parse(await readAsText(f)); if (!Array.isArray(data)) throw 0; const list = load(); const ids = new Set(list.map(x => x.id)); store([...data.filter(x => x && x.id && !ids.has(x.id)), ...list]); renderTracker(); banner(B, "Imported.", "ok"); } catch { banner(B, "Invalid tracker JSON file."); } });
+$("#trkImport").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const data = JSON.parse(await readAsText(f)); if (!Array.isArray(data)) throw 0; const list = load(); const ids = new Set(list.map(x => x.id)); store([...data.map(validItem).filter(x => x && !ids.has(x.id)), ...list]); renderTracker(); banner(B, "Imported.", "ok"); } catch { banner(B, "Invalid tracker JSON file."); } });
 renderTracker();

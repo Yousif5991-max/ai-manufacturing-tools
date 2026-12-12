@@ -8,7 +8,9 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || "https://youss.is-a.dev").
 // Best-effort, per-instance rate limit (serverless instances are short-lived; this only blunts bursts).
 const hits = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_HITS = Number(process.env.RATE_LIMIT_PER_10MIN || 30);
+const MAX_HITS = Number(process.env.RATE_LIMIT_PER_10MIN || 20);
+const DAILY_CAP = Number(process.env.DAILY_AI_CAP || 400);
+const daily = { day: "", n: 0 };
 
 export function clientIp(req) {
   const xf = req.headers["x-forwarded-for"];
@@ -17,7 +19,7 @@ export function clientIp(req) {
 
 function originAllowed(req) {
   const origin = req.headers.origin;
-  if (!origin) return true; // non-browser clients (curl, tests) are still rate limited
+  if (!origin) return false; // browsers always send Origin on POST; block bare scripts (spoofable, but raises the bar)
   try {
     const u = new URL(origin);
     const host = req.headers["x-forwarded-host"] || req.headers.host;
@@ -37,8 +39,14 @@ export function guard(req, res, { maxBytes = 4_200_000 } = {}) {
   if (len > maxBytes) { res.status(413).json({ error: "Payload too large. Compress the image or upload a smaller file." }); return false; }
   const ip = clientIp(req);
   const now = Date.now();
+  // prune old IPs so the map cannot grow without bound
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
   const arr = (hits.get(ip) || []).filter(t => now - t < WINDOW_MS);
   if (arr.length >= MAX_HITS) { res.status(429).json({ error: "Too many requests, please wait a few minutes." }); return false; }
+  // per-instance daily circuit breaker (defence in depth; set a provider spend cap / Vercel Firewall rule for real limits)
+  const day = new Date().toISOString().slice(0, 10);
+  if (daily.day !== day) { daily.day = day; daily.n = 0; }
+  if (++daily.n > DAILY_CAP) { res.status(503).json({ error: "Daily AI quota reached, please try again tomorrow." }); return false; }
   arr.push(now); hits.set(ip, arr);
   if (!process.env.INTERFAZE_API_KEY) { res.status(500).json({ error: "Server is missing INTERFAZE_API_KEY" }); return false; }
   return true;
@@ -73,29 +81,51 @@ export async function callInterfaze({ system, content, maxTokens = 8000, tempera
     });
     const raw = await r.text();
     if (!r.ok) {
-      let msg = raw.slice(0, 300);
-      try { msg = JSON.parse(raw).error?.message || msg; } catch {}
-      const err = new Error("AI provider error " + r.status + ": " + msg);
-      err.status = r.status === 429 ? 429 : 502;
+      // never forward provider text to the client (may contain key fragments / account details)
+      console.error("AI provider error", r.status, raw.slice(0, 200).replace(/sk-[A-Za-z0-9_-]+/g, "sk-***"));
+      const msg = r.status === 401 || r.status === 403 ? "AI service is misconfigured. Please try later." : r.status === 429 ? "AI service is busy, please retry in a minute." : "AI provider error, please retry.";
+      const err = new Error(msg);
+      err.status = r.status === 429 ? 429 : 502; err.safe = true;
       throw err;
     }
     const j = JSON.parse(raw);
-    const data = parseJsonLoose(j.choices?.[0]?.message?.content);
+    let data;
+    try { data = parseJsonLoose(j.choices?.[0]?.message?.content); }
+    catch { const err = new Error("The AI returned an unreadable answer, please retry."); err.status = 502; err.safe = true; throw err; }
+    if (!data || typeof data !== "object" || Array.isArray(data)) { const err = new Error("The AI returned an unexpected answer, please retry."); err.status = 502; err.safe = true; throw err; }
     return { data, meta: { provider: "Interfaze", model: j.model || MODEL, requestId: j.id, usage: j.usage, ms: Date.now() - t0 } };
   } catch (e) {
-    if (e.name === "AbortError") { const err = new Error("AI request timed out, please retry."); err.status = 504; throw err; }
+    if (e.name === "AbortError") { const err = new Error("AI request timed out, please retry."); err.status = 504; err.safe = true; throw err; }
     throw e;
   } finally { clearTimeout(timer); }
 }
 
 export function sendError(res, e) {
-  res.status(e.status || 500).json({ error: e.message || "Server error" });
+  if (!e.safe) console.error(e);
+  res.status(e.status || 500).json({ error: e.safe ? e.message : "Server error, please retry." });
 }
 
 export const clip = (s, n) => (typeof s === "string" ? s.slice(0, n) : "");
 
-export function dataUrlOk(u, kinds) {
-  if (typeof u !== "string") return false;
+// Strict upload check: MIME allow-list + magic bytes + decoded size. Returns the normalised MIME type or null.
+const MAGIC = {
+  "image/png": b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+  "image/jpeg": b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/webp": b => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP",
+  "application/pdf": b => b.toString("latin1", 0, 5) === "%PDF-",
+};
+export function checkUpload(u, allowed, maxBytes = 3_400_000) {
+  if (typeof u !== "string" || u.length > maxBytes * 1.4) return null;
   const m = u.match(/^data:([a-z0-9.+\/-]+);base64,/i);
-  return !!m && kinds.some(k => m[1].toLowerCase().startsWith(k));
+  if (!m) return null;
+  const mime = m[1].toLowerCase() === "image/jpg" ? "image/jpeg" : m[1].toLowerCase();
+  if (!allowed.includes(mime)) return null;
+  const head = Buffer.from(u.slice(m[0].length, m[0].length + 24), "base64");
+  if (!MAGIC[mime](head)) return null;
+  const decoded = Math.floor((u.length - m[0].length) * 3 / 4);
+  if (decoded > maxBytes) return null;
+  return { mime, data: "data:" + mime + ";base64," + u.slice(m[0].length) };
 }
+export const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+export const str = (v, n = 300) => (v == null ? null : String(v).slice(0, n));
+export const list = (v, n = 50) => (Array.isArray(v) ? v.slice(0, n) : []);

@@ -205,6 +205,7 @@ export function buildPart(contours, name = "Part") {
     width: outer.bbox.w, height: outer.bbox.h,
     grossArea, netArea: grossArea - holeArea,
     cutLength, pierces: 1 + holes.length + extra.length,
+    smallestFeature: Math.min(Infinity, ...inner.map(c => c.segs[0].t === "C" ? 2 * c.segs[0].r : Math.min(c.bbox.w, c.bbox.h))),
     warnings: outside.length ? [outside.length + " closed contour(s) lie outside the main outline (treated as extra cuts). If the DXF has several parts, export one part per file."] : [],
   };
 }
@@ -265,6 +266,7 @@ export function partFromExtraction(x) {
   if (missingLen) warnings.push("Some features have no readable position; their cut length (" + missingLen.toFixed(1) + " mm, " + missingPierce + " pierces) is included in the totals but not drawn or programmed.");
   const part = buildPart(contours, x.part_name || "Part");
   part.cutLength += missingLen; part.pierces += missingPierce;
+  part.missingLen = missingLen; part.missingPierce = missingPierce;
   part.warnings.push(...warnings);
   return part;
 }
@@ -373,6 +375,7 @@ export function gcode(part, placements, opt) {
   o.push("(GENERIC ISO G-CODE. M03 = BEAM ON, M05 = BEAM OFF. ADAPT M-CODES/TECH TABLE TO YOUR MACHINE)");
   o.push("(NOMINAL PATH, NO KERF COMPENSATION APPLIED - SET G41/G42 KERF ON THE CONTROL IF REQUIRED)");
   o.push("(MATERIAL " + String(material).replace(/[()]/g, "").toUpperCase() + "  T=" + thickness + "MM  PARTS " + placements.length + ")");
+  if (part.missingPierce) o.push("(WARNING: " + part.missingPierce + " FEATURE(S) WITHOUT A READABLE POSITION ARE NOT PROGRAMMED)");
   o.push("G21 G90 G17 G40", "F" + Math.round(feed));
   let n = 0;
   placements.forEach((p, pi) => {
@@ -381,8 +384,8 @@ export function gcode(part, placements, opt) {
       const c = c0; c.cw = c.hole ? true : c.area < 0;
       const si = startInfo(c);
       const nrm = [si.dir[1], -si.dir[0]]; // right-hand normal = scrap side for CCW outer / CW holes
-      const r = c.segs[0].t === "C" ? c.segs[0].r : Infinity;
-      const L = Math.min(leadIn, r * 0.7);
+      // lead-in must stay inside the scrap: limit it by hole radius / feature width (narrow slots)
+      const L = c.segs[0].t === "C" ? Math.min(leadIn, c.segs[0].r * 0.7) : c.hole ? Math.min(leadIn, 0.4 * Math.min(c.bbox.w, c.bbox.h)) : leadIn;
       const lp = [si.p[0] + nrm[0] * L, si.p[1] + nrm[1] * L];
       o.push("G0 X" + f3(lp[0]) + " Y" + f3(lp[1]), "M03", "G4 P" + pierceS.toFixed(2), "G1 X" + f3(si.p[0]) + " Y" + f3(si.p[1]));
       for (const s of c.segs) {

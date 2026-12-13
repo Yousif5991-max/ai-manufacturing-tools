@@ -3,7 +3,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
 <title>AI Tools &amp; Certifications · Yousif Moawad Abd-Elsamad</title>
 <meta name="description" content="AI and engineering tools for sheet-metal manufacturing by Yousif Moawad Abd-Elsamad, with his certifications: IASSC Certified Green Belt, Anthropic Claude Academy and Google.">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#05060a">
 <link rel="stylesheet" href="/assets/styles.css?v=2">
+<link rel="stylesheet" href="/assets/landing.css?v=1">
 <style>
 .sec{margin-top:28px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
@@ -27,9 +29,9 @@
 @media (max-width:900px){.tool-cards.four{grid-template-columns:1fr}}
 @media (max-width:520px){.cert-grid{grid-template-columns:1fr}.cert img{width:60px;height:60px}}
 </style>
-</head><body><div class="wrap">
+</head><body class="landing"><div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div><div class="cursor-glow" aria-hidden="true"></div><div class="wrap">
 <div class="top"><a class="back" href="https://yousif5991-max.github.io/">← Portfolio</a><span class="badge ok">Live · Real AI</span></div>
-<header class="hero">
+<header class="hero glass">
 <h1>AI tools for the shop floor, built by a production engineer</h1>
 <p>I'm Yousif Moawad Abd-Elsamad, a Senior Production &amp; Quality Control Engineer with 6+ years in sheet-metal fabrication (Trumpf fiber laser, CNC punch press, quality control and Lean Six Sigma). Each tool starts from a job I do at work: closing a nonconformance with a proper 8D, taking a customer drawing to a quote and a cutting program, tracking CNC faults and checking sheet thickness. In the AI tools, the AI reads the input and drafts the analysis; the arithmetic (RPN, cut length, nesting, cost) is done in code so you can check it, and the engineer reviews and signs off.</p>
 <nav class="jump" aria-label="Sections"><a href="#ai-tools">AI Tools</a><a href="#certifications">Certifications</a></nav>
@@ -38,22 +40,22 @@
 <section class="sec" id="ai-tools" aria-labelledby="ai-tools-h">
 <div class="sec-head"><h2 id="ai-tools-h">AI Tools</h2><p>Four tools for sheet-metal production and quality</p></div>
 <div class="tool-cards four">
-<div class="card tool-card"><span class="badge">Production · Quote · CAM</span>
+<div class="card glass lift tool-card"><span class="badge">Production · Quote · CAM</span>
 <h3>Drawing-to-Production AI</h3>
 <p class="muted">Upload a part drawing (PDF, image or DXF) and go from drawing to quote and cutting program.</p>
 <ul><li>AI reads material, thickness, quantity, holes, slots and GD&amp;T</li><li>Exact DXF geometry: cut length, pierces, area and weight</li><li>Laser time estimate, EGP quote (editable rates), printable PDF</li><li>Real sheet nesting with utilisation % and starter G-code</li></ul>
 <div class="btns"><a class="btn primary" href="/drawing-to-production">Open Drawing-to-Production →</a></div></div>
-<div class="card tool-card"><span class="badge">Quality · 8D / CAPA</span>
+<div class="card glass lift tool-card"><span class="badge">Quality · 8D / CAPA</span>
 <h3>AI Quality Agent (8D/CAPA Copilot)</h3>
 <p class="muted">Describe a nonconformance (NCR text, measurements, optional defect photo or CSV of readings) and get a full D1–D8 report.</p>
 <ul><li>6M Ishikawa diagram + two 5-Why chains (occurrence and escape)</li><li>Capability stats (mean, σ, Cp, Cpk) computed from your CSV</li><li>PFMEA line with S/O/D, RPN and Action Priority, before and after</li><li>CAPA tracker saved in your browser, printable 8D report (PDF)</li></ul>
 <div class="btns"><a class="btn primary" href="/quality-agent">Open Quality Agent →</a></div></div>
-<div class="card tool-card"><span class="badge">CNC · Maintenance</span>
+<div class="card glass lift tool-card"><span class="badge">CNC · Maintenance</span>
 <h3>AI-Based CNC Fault Tracking System</h3>
 <p class="muted">Interactive demo that logs machine events (machine, alarm code, downtime, cycle time) and flags recurring CNC faults early.</p>
 <ul><li>Rule-based detection of thresholds, recurrence and trends</li><li>Predicted fault risk score and alerts such as “PM recommended”</li><li>History saved in your browser</li></ul>
 <div class="btns"><a class="btn primary" href="https://yousif5991-max.github.io/cnc-ai/" target="_blank" rel="noopener">Open CNC Fault Tracking ↗</a></div></div>
-<div class="card tool-card"><span class="badge">Quality Control · SPC</span>
+<div class="card glass lift tool-card"><span class="badge">Quality Control · SPC</span>
 <h3>Real-Time Sheet Metal Thickness Measurement App</h3>
 <p class="muted">Interactive demo that checks sheet thickness readings against specification limits and plots them on an SPC control chart.</p>
 <ul><li>Instant Pass/Fail against target ± tolerance</li><li>Part-number logging and first-pass yield</li><li>SPC individuals (X) chart, CSV export</li></ul>
@@ -66,33 +68,33 @@
 
 <div class="cert-group"><h3>Lean Six Sigma</h3>
 <ul class="cert-grid">
-<li class="cert"><img src="/assets/badges/iassc-green-belt.png" width="72" height="72" alt="IASSC Certified Green Belt seal" loading="lazy" decoding="async"><div><div class="t">IASSC Certified Green Belt (ICGB)</div><div class="o">International Association for Six Sigma Certification</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/iassc-green-belt.png" width="72" height="72" alt="IASSC Certified Green Belt seal" loading="lazy" decoding="async"><div><div class="t">IASSC Certified Green Belt (ICGB)</div><div class="o">International Association for Six Sigma Certification</div></div></li>
 </ul></div>
 
 <div class="cert-group"><h3>Anthropic · Claude Academy</h3>
 <ul class="cert-grid">
-<li class="cert"><img src="/assets/badges/claude-human-agent-teams.png" width="72" height="72" alt="Claude Academy badge: Building effective human-agent teams" loading="lazy" decoding="async"><div><div class="t">Building effective human-agent teams (beta)</div><div class="o">Anthropic, Dec 2026</div></div></li>
-<li class="cert"><img src="/assets/badges/claude-ai-fluency.png" width="72" height="72" alt="Claude Academy badge: AI Fluency, Framework and foundations" loading="lazy" decoding="async"><div><div class="t">AI Fluency: Framework and foundations</div><div class="o">Anthropic, Dec 2026</div></div></li>
-<li class="cert"><img src="/assets/badges/claude-ai-capabilities.png" width="72" height="72" alt="Claude Academy badge: AI capabilities and limitations" loading="lazy" decoding="async"><div><div class="t">AI capabilities and limitations</div><div class="o">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify</a></div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/claude-human-agent-teams.png" width="72" height="72" alt="Claude Academy badge: Building effective human-agent teams" loading="lazy" decoding="async"><div><div class="t">Building effective human-agent teams (beta)</div><div class="o">Anthropic, Dec 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/claude-ai-fluency.png" width="72" height="72" alt="Claude Academy badge: AI Fluency, Framework and foundations" loading="lazy" decoding="async"><div><div class="t">AI Fluency: Framework and foundations</div><div class="o">Anthropic, Dec 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/claude-ai-capabilities.png" width="72" height="72" alt="Claude Academy badge: AI capabilities and limitations" loading="lazy" decoding="async"><div><div class="t">AI capabilities and limitations</div><div class="o">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify</a></div></div></li>
 </ul></div>
 
 <div class="cert-group"><h3>Google</h3>
 <ul class="cert-grid">
-<li class="cert"><img src="/assets/badges/google-developer-program.png" width="72" height="72" alt="Google Developer Program badge" loading="lazy" decoding="async"><div><div class="t">Google Developer Program Premium Tier</div><div class="o">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify on Google Developer Program</a></div></div></li>
-<li class="cert"><img src="/assets/badges/google-skills.png" width="72" height="72" alt="Google Skills badge" loading="lazy" decoding="async"><div><div class="t">Google Skills</div><div class="o">Dec 2026</div></div></li>
-<li class="cert"><img src="/assets/badges/google-cloud-nvidia-community.png" width="72" height="72" alt="Google Cloud and NVIDIA community member badge" loading="lazy" decoding="async"><div><div class="t">Google Cloud &amp; NVIDIA Community Member</div><div class="o">Nov 2026</div></div></li>
-<li class="cert"><img src="/assets/badges/gemini-agent-ready.png" width="72" height="72" alt="Gemini Agent Ready badge" loading="lazy" decoding="async"><div><div class="t">Gemini Agent Ready</div><div class="o">Nov 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/google-developer-program.png" width="72" height="72" alt="Google Developer Program badge" loading="lazy" decoding="async"><div><div class="t">Google Developer Program Premium Tier</div><div class="o">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify on Google Developer Program</a></div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/google-skills.png" width="72" height="72" alt="Google Skills badge" loading="lazy" decoding="async"><div><div class="t">Google Skills</div><div class="o">Dec 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/google-cloud-nvidia-community.png" width="72" height="72" alt="Google Cloud and NVIDIA community member badge" loading="lazy" decoding="async"><div><div class="t">Google Cloud &amp; NVIDIA Community Member</div><div class="o">Nov 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/gemini-agent-ready.png" width="72" height="72" alt="Gemini Agent Ready badge" loading="lazy" decoding="async"><div><div class="t">Gemini Agent Ready</div><div class="o">Nov 2026</div></div></li>
 </ul>
 <p class="inprog"><strong>In progress (Coursera, not completed):</strong> Google courses such as Introduction to AI, AI for Data Analysis, AI Fundamentals and Google Project Management.</p>
 </div>
 
 <div class="cert-group"><h3>Other</h3>
 <ul class="cert-grid">
-<li class="cert"><img src="/assets/badges/kaggle-code-uploader.png" width="72" height="72" alt="Kaggle Code Uploader badge" loading="lazy" decoding="async"><div><div class="t">Kaggle Code Uploader Badge</div><div class="o">Kaggle</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/kaggle-code-uploader.png" width="72" height="72" alt="Kaggle Code Uploader badge" loading="lazy" decoding="async"><div><div class="t">Kaggle Code Uploader Badge</div><div class="o">Kaggle</div></div></li>
 </ul></div>
 </section>
 
-<div class="card" style="margin-top:24px"><h2>How it works</h2>
+<div class="card glass how"><h2>How it works</h2>
 <p class="small muted" style="margin:0">Static front end + serverless API on Cloudflare. The AI (Interfaze vision/OCR LLM) is called only from the server, so no key ever reaches the browser. AI output is treated as a draft: numbers that matter are recomputed in code, every AI-read value is shown and editable, and generated G-code is marked as unverified. Uploaded files are sent to the AI provider for analysis and are not stored by this site.</p></div>
 <footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
-</div></body></html>
+</div><script src="/assets/landing.js?v=1" defer></script></body></html>

@@ -1,0 +1,46 @@
+/* Sketch page: dark glass, fills the screen. */
+body.sketchpage{height:100vh;height:100dvh;overflow:hidden}
+body.sketchpage .sketch-wrap{height:100%;display:flex;flex-direction:column;max-width:none;padding:14px 14px 14px}
+body.sketchpage .top{margin-bottom:12px;flex:none}
+body.sketchpage .sketch-h1{font-size:1.25rem;margin:0;letter-spacing:-.01em;color:#fff}
+body.sketchpage .sketch-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+body.sketchpage .toolbar{flex:none;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:18px}
+body.sketchpage .tgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.sketchpage .tbtn{font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+body.sketchpage .tbtn:hover{background:rgba(143,178,255,.18);border-color:rgba(190,205,255,.5)}
+body.sketchpage .tbtn.on{background:rgba(143,178,255,.28);border-color:rgba(190,205,255,.7);color:#fff}
+body.sketchpage .tbtn.primary{color:#fff;border-color:rgba(255,255,255,.28);background:linear-gradient(135deg,#4f46e5,#3b5bdb 60%,#2563eb)}
+body.sketchpage .tbtn.danger{color:#ffb4b4;border-color:rgba(255,138,128,.45)}
+body.sketchpage .tbtn:disabled{opacity:.45;cursor:default}
+body.sketchpage .tbtn:focus-visible,body.sketchpage input:focus-visible,body.sketchpage .swatch:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.sketchpage .swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+body.sketchpage .swatch.on{border-color:#fff;box-shadow:0 0 0 3px rgba(143,178,255,.6)}
+body.sketchpage .picker input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+body.sketchpage .size{color:var(--soft);font-size:.88rem;font-weight:600}
+body.sketchpage .size input[type=range]{width:130px;accent-color:#8fb2ff;padding:0;background:transparent;border:0}
+body.sketchpage .size output{min-width:2ch;color:#fff;font-variant-numeric:tabular-nums}
+body.sketchpage .stage{flex:1;min-height:0;position:relative;border-radius:20px;padding:0;overflow:hidden}
+body.sketchpage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+body.sketchpage canvas.eraser{cursor:cell}
+@media (max-width:700px){
+  body.sketchpage .sketch-wrap{padding:8px}
+  body.sketchpage .top{margin-bottom:8px}
+  body.sketchpage .toolbar{padding:8px;gap:6px 8px;border-radius:14px}
+  body.sketchpage .tbtn{padding:6px 9px;font-size:.82rem}
+  body.sketchpage .swatch{width:24px;height:24px}
+  body.sketchpage .size input[type=range]{width:90px}
+}
+/* small phones: keep header on one line and toolbar controls thumb-friendly */
+@media (max-width:700px){
+  body.sketchpage .top{flex-wrap:nowrap;gap:8px}
+  body.sketchpage .back{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;flex:none}
+  body.sketchpage .sketch-h1{font-size:1.1rem;white-space:nowrap}
+  body.sketchpage .top .badge.ok{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  body.sketchpage .tbtn{min-height:44px}
+  body.sketchpage .swatch{width:30px;height:30px}
+  body.sketchpage .size input[type=range]{min-height:44px}
+}
+@media (max-width:359px){
+  body.sketchpage .top .badge.ok{display:none}
+  body.sketchpage .tbtn{padding:6px 8px;font-size:.8rem}
+}

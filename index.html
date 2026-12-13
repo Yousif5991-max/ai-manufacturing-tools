@@ -5,7 +5,7 @@
 <meta name="description" content="AI and engineering tools for sheet-metal manufacturing by Yousif Moawad Abd-Elsamad, with his certifications: IASSC Certified Green Belt, Anthropic Claude Academy and Google.">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#05060a">
 <link rel="stylesheet" href="/assets/styles.css?v=2">
-<link rel="stylesheet" href="/assets/landing.css?v=1">
+<link rel="stylesheet" href="/assets/landing.css?v=2"><link rel="stylesheet" href="/assets/bg-live.css?v=1">
 <style>
 .sec{margin-top:28px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
@@ -30,14 +30,20 @@
 @media (max-width:520px){.cert-grid{grid-template-columns:1fr}.cert img{width:60px;height:60px}}
 </style>
 </head><body class="landing"><div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div><div class="cursor-glow" aria-hidden="true"></div><div class="wrap">
-<div class="top"><a class="back" href="https://yousif5991-max.github.io/">← Portfolio</a><span class="badge ok">Live · Real AI</span></div>
+<main>
+<div class="top"><a class="back" href="https://yousif5991-max.github.io/">← Portfolio</a><a class="sketch-link" href="/sketch">✏️ Sketch</a><span class="badge ok">Live · Real AI</span></div>
 <header class="site-title glass">
 <h1>AI Tools &amp; Certifications</h1>
 <p>Yousif Moawad Abd-Elsamad · Senior Production &amp; Quality Control Engineer</p>
 </header>
 
 <div class="split">
+<div class="mtiles" role="group" aria-label="Show a section">
+<button type="button" class="mtile glass" id="tile-tools" aria-expanded="false" aria-controls="ai-tools"><span class="mtile-ico" aria-hidden="true">🛠️</span><span class="mtile-t">AI Tools</span><span class="mtile-n">(4)</span></button>
+<button type="button" class="mtile glass" id="tile-certs" aria-expanded="false" aria-controls="certifications"><span class="mtile-ico" aria-hidden="true">🏅</span><span class="mtile-t">Certifications</span><span class="mtile-n">(10)</span></button>
+</div>
 <section class="sec panel glass" id="ai-tools" aria-labelledby="ai-tools-h">
+<div class="acc-inner">
 <div class="sec-head"><h2 id="ai-tools-h">AI Tools</h2><p>Four tools for sheet-metal production and quality</p></div>
 <div class="tool-cards stack">
 <div class="card glass lift tool-card"><span class="badge">Production · Quote · CAM</span>
@@ -61,40 +67,47 @@
 <ul><li>Instant Pass/Fail against target ± tolerance</li><li>Part-number logging and first-pass yield</li><li>SPC individuals (X) chart, CSV export</li></ul>
 <div class="btns"><a class="btn primary" href="https://yousif5991-max.github.io/sheet-qc/" target="_blank" rel="noopener">Open Thickness Measurement ↗</a></div></div>
 </div>
+</div>
 </section>
 
 <section class="sec panel glass" id="certifications" aria-labelledby="cert-h">
+<div class="acc-inner">
 <div class="sec-head"><h2 id="cert-h">Certifications</h2><p>Quality, AI and Google credentials</p></div>
 
 <div class="cert-group featured-group"><h3>Lean Six Sigma</h3>
-<div class="cert glass lift featured"><img src="/assets/badges/iassc-green-belt.png" width="72" height="72" alt="IASSC Certified Green Belt seal" loading="lazy" decoding="async"><div><div class="t">IASSC Certified Green Belt (ICGB)</div><div class="o">International Association for Six Sigma Certification</div></div></div>
+<div class="cert glass lift featured"><img src="/assets/badges/iassc-green-belt.png" width="72" height="72" alt="IASSC Certified Green Belt seal" loading="lazy" decoding="async"><div><div class="t">IASSC Certified Green Belt (ICGB)</div><div class="o">International Association for Six Sigma Certification · <a href="https://iassc.org/contact/verify-a-certificate/" target="_blank" rel="noopener" aria-label="Verify IASSC Certified Green Belt certificate on IASSC">Verify on IASSC</a></div></div></div>
 </div>
 
-<div class="cert-group"><h3>Software courses</h3>
-<ul class="cert-grid">
-<li class="cert glass lift"><img src="/assets/badges/google-developer-program.png" width="72" height="72" alt="Google Developer Program badge" loading="lazy" decoding="async"><div><div class="t">Google Developer Program Premium Tier</div><div class="o">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify on Google Developer Program</a></div></div></li>
-<li class="cert glass lift"><img src="/assets/badges/google-skills.png" width="72" height="72" alt="Google Skills badge" loading="lazy" decoding="async"><div><div class="t">Google Skills</div><div class="o">Dec 2026</div></div></li>
-</ul></div>
 
-<div class="cert-group"><h3>AI courses</h3>
+
+<div class="cert-group"><h3>Google</h3>
 <ul class="cert-grid">
-<li class="cert glass lift"><img src="/assets/badges/gear-scaling-agents.png" width="72" height="72" alt="Google Developer Program badge: GEAR Scaling Agents Across the Enterprise" loading="lazy" decoding="async"><div><div class="t">GEAR Scaling Agents Across the Enterprise</div><div class="o">Google Developer Program, Dec 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify on Google Developer Program</a></div></div></li>
-<li class="cert glass lift"><img src="/assets/badges/claude-human-agent-teams.png" width="72" height="72" alt="Claude Academy badge: Building effective human-agent teams" loading="lazy" decoding="async"><div><div class="t">Building effective human-agent teams (beta)</div><div class="o">Anthropic, Dec 2026</div></div></li>
-<li class="cert glass lift"><img src="/assets/badges/claude-ai-fluency.png" width="72" height="72" alt="Claude Academy badge: AI Fluency, Framework and foundations" loading="lazy" decoding="async"><div><div class="t">AI Fluency: Framework and foundations</div><div class="o">Anthropic, Dec 2026</div></div></li>
-<li class="cert glass lift"><img src="/assets/badges/claude-ai-capabilities.png" width="72" height="72" alt="Claude Academy badge: AI capabilities and limitations" loading="lazy" decoding="async"><div><div class="t">AI capabilities and limitations</div><div class="o">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify</a></div></div></li>
-<li class="cert glass lift"><img src="/assets/badges/google-cloud-nvidia-community.png" width="72" height="72" alt="Google Cloud and NVIDIA community member badge" loading="lazy" decoding="async"><div><div class="t">Google Cloud &amp; NVIDIA Community Member</div><div class="o">Nov 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/google-developer-program.png" width="72" height="72" alt="Google Developer Program badge" loading="lazy" decoding="async"><div><div class="t">Google Developer Program Premium Tier</div><div class="o">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener" aria-label="Verify Google Developer Program Premium Tier on Google Developer Program">Verify on Google Developer Program</a></div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/google-skills.png" width="72" height="72" alt="Google Skills badge" loading="lazy" decoding="async"><div><div class="t">Google Skills</div><div class="o">Dec 2026</div></div></li>
 <li class="cert glass lift"><img src="/assets/badges/gemini-agent-ready.png" width="72" height="72" alt="Gemini Agent Ready badge" loading="lazy" decoding="async"><div><div class="t">Gemini Agent Ready</div><div class="o">Nov 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/gear-scaling-agents.png" width="72" height="72" alt="Google Developer Program badge: GEAR Scaling Agents Across the Enterprise" loading="lazy" decoding="async"><div><div class="t">GEAR Scaling Agents Across the Enterprise</div><div class="o">Google Developer Program, Dec 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener" aria-label="Verify GEAR Scaling Agents Across the Enterprise on Google Developer Program">Verify on Google Developer Program</a></div></div></li>
 <li class="cert glass lift"><img src="/assets/badges/kaggle-code-uploader.png" width="72" height="72" alt="Kaggle Code Uploader badge" loading="lazy" decoding="async"><div><div class="t">Kaggle Code Uploader Badge</div><div class="o">Kaggle</div></div></li>
 </ul></div>
-<p class="inprog"><strong>In progress (Coursera, not completed):</strong> Google courses such as Introduction to AI, AI for Data Analysis, AI Fundamentals and Google Project Management.</p>
 
-<div class="cert-group"><h3>Engineering courses</h3>
-<p class="inprog eng-note">The engineering credential, the IASSC Certified Green Belt (Lean Six Sigma), is featured above.</p>
+<div class="cert-group"><h3>NVIDIA</h3>
+<ul class="cert-grid">
+<li class="cert glass lift"><img src="/assets/badges/google-cloud-nvidia-community.png" width="72" height="72" alt="Google Cloud and NVIDIA community member badge" loading="lazy" decoding="async"><div><div class="t">Google Cloud &amp; NVIDIA Community Member</div><div class="o">Nov 2026</div></div></li>
+</ul></div>
+
+<div class="cert-group"><h3>Anthropic</h3>
+<ul class="cert-grid">
+<li class="cert glass lift"><img src="/assets/badges/claude-human-agent-teams.png" width="72" height="72" alt="Claude Academy badge: Building effective human-agent teams" loading="lazy" decoding="async"><div><div class="t">Building effective human-agent teams (beta)</div><div class="o">Anthropic, Dec 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/claude-ai-fluency.png" width="72" height="72" alt="Claude Academy badge: AI Fluency, Framework and foundations" loading="lazy" decoding="async"><div><div class="t">AI Fluency: Framework and foundations</div><div class="o">Anthropic, Dec 2026</div></div></li>
+<li class="cert glass lift"><img src="/assets/badges/claude-ai-capabilities.png" width="72" height="72" alt="Claude Academy badge: AI capabilities and limitations" loading="lazy" decoding="async"><div><div class="t">AI capabilities and limitations</div><div class="o">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener" aria-label="Verify AI capabilities and limitations certificate">Verify</a></div></div></li>
+</ul></div>
+
+<p class="inprog end-note"><strong>In progress (Coursera, not completed):</strong> Google courses such as Introduction to AI, AI for Data Analysis, AI Fundamentals and Google Project Management.</p>
 </div>
 </section>
 </div>
 
 <div class="card glass how"><h2>How it works</h2>
 <p class="small muted" style="margin:0">Static front end + serverless API on Cloudflare. The AI (Interfaze vision/OCR LLM) is called only from the server, so no key ever reaches the browser. AI output is treated as a draft: numbers that matter are recomputed in code, every AI-read value is shown and editable, and generated G-code is marked as unverified. Uploaded files are sent to the AI provider for analysis and are not stored by this site.</p></div>
+</main>
 <footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
-</div><script src="/assets/landing.js?v=1" defer></script></body></html>
+</div><script src="/assets/landing.js?v=2" defer></script><script src="/assets/bg-live.js?v=1" defer></script></body></html>

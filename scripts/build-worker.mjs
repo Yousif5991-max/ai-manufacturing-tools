@@ -8,6 +8,7 @@ const strip = src => src.replace(/^import .*$/gm, "").replace(/^export default (
 const files = {};
 const add = (rel, binary) => { const full = path.join(root, rel); files[rel.replace(/\.b64$/, "")] = binary ? { b: 1, d: fs.readFileSync(full, "utf8").trim() } : { d: fs.readFileSync(full, "utf8") }; };
 add("index.html");
+add("sketch.html");
 for (const d of ["assets", "quality-agent", "drawing-to-production"]) (function walk(rel) { for (const f of fs.readdirSync(path.join(root, rel))) { const r = rel + "/" + f; if (fs.statSync(path.join(root, r)).isDirectory()) walk(r); else if (/\.(png|jpe?g|webp|ico)$/.test(f)) files[r] = { b: 1, d: fs.readFileSync(path.join(root, r)).toString("base64") }; else if (f.endsWith(".b64") && /\.(png|jpe?g|webp|ico)\.b64$/.test(f)) { if (!files[r.slice(0, -4)]) files[r.slice(0, -4)] = { b: 1, d: fs.readFileSync(path.join(root, r), "utf8").trim() }; } else add(r); } })(d);
 for (const f of fs.readdirSync(path.join(root, "samples"))) { if (f.endsWith(".b64")) { if (f.startsWith("MB-204-drawing.pdf")) add("samples/" + f, true); } else if (!/\.(png|pdf|svg)$/.test(f)) add("samples/" + f); }
 const out = rd("worker/template.js").replace("/*__LIB__*/", () => strip(rd("api/_lib.js"))).replace("/*__QUALITY__*/", () => strip(rd("api/quality.js"))).replace("/*__DRAWING__*/", () => strip(rd("api/drawing.js"))).replace("/*__FILES__*/", () => JSON.stringify(files));

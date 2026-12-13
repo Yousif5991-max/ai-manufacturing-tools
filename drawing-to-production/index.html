@@ -3,16 +3,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
 <title>Drawing-to-Production AI · Quote, Nesting &amp; G-code</title>
 <meta name="description" content="Upload a sheet-metal part drawing (PDF, image or DXF): AI extraction, cut length, laser time, EGP quote, real nesting and starter G-code.">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#05060a">
 <link rel="stylesheet" href="/assets/styles.css?v=1">
+<link rel="stylesheet" href="/assets/landing.css?v=2"><link rel="stylesheet" href="/assets/bg-live.css?v=1">
 <style>
 body[data-print="quote"] .wrap>*:not(#quoteSec){display:none!important}
 @media print{body[data-print="quote"] #quoteSec{display:block!important}#quoteSec .no-print{display:none}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
 .field-ai{position:relative}.field-ai .src{font-size:.68rem;font-weight:600;color:var(--ok)}
 </style>
-</head><body><div class="wrap">
+</head><body class="landing glasspage"><div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div><div class="cursor-glow" aria-hidden="true"></div><div class="wrap">
 <div class="top"><a class="back" href="/">← All tools</a><span class="badge ok">Real AI · Interfaze vision</span></div>
-<header class="hero"><h1>Drawing-to-Production AI</h1>
+<header class="hero glass"><h1>Drawing-to-Production AI</h1>
 <p>Upload a part drawing. The AI reads material, thickness, quantity, holes, slots and GD&amp;T; DXF geometry is measured exactly in your browser. The app then computes cut length, pierces, laser time, weight, an EGP quote, a real sheet nest and a starter cutting program.</p></header>
 <div id="banner" class="banner" role="alert" aria-live="polite"></div>
 
@@ -78,4 +80,5 @@ body[data-print="quote"] .wrap>*:not(#quoteSec){display:none!important}
 <footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
 </div>
 <script type="module" src="/drawing-to-production/app.js?v=1"></script>
+<script src="/assets/landing.js?v=2" defer></script><script src="/assets/bg-live.js?v=1" defer></script>
 </body></html>

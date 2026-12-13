@@ -134,3 +134,29 @@ body.landing footer.site strong{color:#fff}
   .cursor-glow{display:none}
 }
 @media (prefers-contrast:more){:root body.landing{--muted:#d4daea;--line:rgba(255,255,255,.3)}}
+
+/* ---------- header + two side-by-side boxes: AI Tools (left) | Certifications (right) ---------- */
+body.landing .site-title{padding:20px 28px 18px;margin:0 0 24px;border-radius:24px}
+body.landing .site-title h1{font-size:clamp(1.6rem,3.6vw,2.5rem);line-height:1.1;letter-spacing:-.025em;margin:0 0 6px;
+  background:linear-gradient(120deg,#fff 10%,#d5ddff 45%,#b6a6ff 80%,#7ee7d6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.landing .site-title p{margin:0;color:var(--soft);font-size:.98rem}
+body.landing .split{display:grid;grid-template-columns:1fr;gap:22px}
+body.landing .split>.sec{margin-top:0}
+body.landing .panel{padding:24px 24px 22px;border-radius:26px}
+body.landing .panel .sec-head{margin-bottom:18px}
+body.landing .tool-cards.stack{grid-template-columns:1fr}
+body.landing .panel .tool-card{padding:22px}
+body.landing .panel .cert-grid{grid-template-columns:1fr}
+body.landing .cert.featured{padding:18px;border-color:rgba(190,205,255,.32);background:linear-gradient(145deg,rgba(143,178,255,.16),rgba(255,255,255,.04) 60%,rgba(183,156,255,.12))}
+body.landing .cert.featured img{width:96px;height:96px}
+body.landing .cert.featured .t{font-size:1.15rem}
+body.landing .featured-group{margin-bottom:28px}
+body.landing .panel .inprog{margin:-12px 0 26px}
+@media (min-width:901px){
+  body.landing .split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:26px;align-items:start}
+}
+@media (max-width:520px){
+  body.landing .site-title{padding:18px 18px 16px;border-radius:20px}
+  body.landing .panel{padding:18px 14px 16px;border-radius:22px}
+  body.landing .cert.featured img{width:76px;height:76px}
+}

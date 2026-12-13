@@ -1,4 +1,46 @@
-/* ---------- BG-LIVE MODULE (isolated, replaceable): live gradient-mesh background: one fixed layer, transform/opacity only, no filter:blur ---------- */
+/* bg-live.css: styles for bg-live.js (live gradient-mesh background). No dependencies, no network.
+   Layer: fixed, behind all content (z-index:-1), never takes pointer events. Includes the readability scrim. */
+.bg-live{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;
+  background-color:#04050a;
+  /* static first paint + permanent fallback if JS/WebGL never starts */
+  background-image:
+    radial-gradient(60vmax 50vmax at 20% 18%,rgba(11,26,58,.95),transparent 70%),
+    radial-gradient(52vmax 46vmax at 82% 22%,rgba(74,42,138,.70),transparent 70%),
+    radial-gradient(56vmax 48vmax at 28% 86%,rgba(15,92,110,.62),transparent 70%),
+    radial-gradient(48vmax 44vmax at 80% 82%,rgba(43,47,122,.70),transparent 70%)}
+.bg-live--contained{position:absolute;z-index:0}
+.bg-live__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+  /* low internal resolution is upscaled smoothly by the browser */
+  image-rendering:auto;opacity:0;transition:opacity .9s ease}
+.bg-live.is-ready .bg-live__canvas{opacity:1}
+
+/* readability scrim: gentle darkening + vignette so text on glass panels stays crisp */
+.bg-live::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 120% 90% at 50% 45%,transparent 40%,rgba(2,3,8,.55) 100%),
+  linear-gradient(180deg,rgba(4,5,10,.30),rgba(4,5,10,.20) 45%,rgba(4,5,10,.42))}
+
+/* the old CSS-only aurora layer is replaced while the live canvas runs */
+.bg-live-on .aurora{display:none!important}
+
+/* CSS-only animated fallback (WebGL unavailable): transform only, 4 blobs */
+.bg-live--css .bg-live__blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;
+  background:radial-gradient(circle,var(--c) 0%,transparent 66%);opacity:.8;will-change:transform}
+.bg-live--css .b1{left:-20vmax;top:-25vmax;animation:bgl1 26s ease-in-out infinite alternate}
+.bg-live--css .b2{right:-22vmax;top:-12vmax;animation:bgl2 31s ease-in-out infinite alternate}
+.bg-live--css .b3{left:-5vmax;bottom:-35vmax;animation:bgl3 23s ease-in-out infinite alternate}
+.bg-live--css .b4{right:-15vmax;bottom:-25vmax;animation:bgl4 34s ease-in-out infinite alternate}
+@keyframes bgl1{to{transform:translate3d(22vmax,16vmax,0) scale(1.15)}}
+@keyframes bgl2{to{transform:translate3d(-24vmax,20vmax,0) scale(.9)}}
+@keyframes bgl3{to{transform:translate3d(26vmax,-14vmax,0) scale(1.18)}}
+@keyframes bgl4{to{transform:translate3d(-22vmax,-18vmax,0) scale(1.1)}}
+
+@media (prefers-reduced-motion:reduce){
+  .bg-live--css .bg-live__blob{animation:none!important;will-change:auto}
+  .bg-live__canvas{transition:none}
+}
+@media print{.bg-live{display:none!important}}
+
+/* ---------- Old CSS aurora: kept as fallback when bg-live.js does not run, and as the static base on /drawing-to-production (script opted out there) ---------- */
 .aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:
   radial-gradient(1100px 640px at 50% -12%,rgba(70,86,120,.14),transparent 70%),
   radial-gradient(900px 600px at 100% 110%,rgba(60,72,100,.08),transparent 70%),

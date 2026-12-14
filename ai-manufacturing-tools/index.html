@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Tools &amp; Certifications · Yousif Moawad Abd-Elsamad</title>
+<style>
+  :root {
+    --bg-0: #0c1324;
+    --bg-1: #16223b;
+    --surface: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.035) 52%, rgba(165, 200, 255, 0.09) 100%);
+    --surface-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 52%, rgba(180, 212, 255, 0.14) 100%);
+    --line: rgba(255, 255, 255, 0.22);
+    --line-strong: rgba(255, 255, 255, 0.42);
+    --text: #f6f9ff;
+    --soft: #dce6f7;
+    --muted: #b0c2de;
+    --cyan: #7dd3fc;
+    --emerald: #6ee7b7;
+    --amber: #fcd34d;
+    --indigo: #a5b4fc;
+    --glass-shadow:
+      0 24px 56px -14px rgba(3, 8, 20, 0.60),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 0 28px rgba(186, 218, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Midnight Steel-Blue Volumetric Liquid Glass + Shimmering Dot-Wave Background (from reference video) */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, #16223c 0%, #0e1629 48%, #15213a 100%);
+  }
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(75px);
+    will-change: transform, opacity;
+  }
+  .bg-orb.o1 {
+    width: 78vmax;
+    height: 78vmax;
+    left: 50%;
+    top: -18%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(110, 138, 188, 0.62) 0%, rgba(62, 86, 132, 0.34) 48%, transparent 74%);
+    animation: orbDrift1 14s ease-in-out infinite alternate;
+  }
+  .bg-orb.o2 {
+    width: 68vmax;
+    height: 62vmax;
+    left: -14%;
+    bottom: -16%;
+    background: radial-gradient(circle, rgba(132, 156, 198, 0.48) 0%, rgba(54, 74, 114, 0.24) 52%, transparent 74%);
+    animation: orbDrift2 16s ease-in-out infinite alternate;
+  }
+  .bg-orb.o3 {
+    width: 64vmax;
+    height: 64vmax;
+    right: -12%;
+    top: 32%;
+    background: radial-gradient(circle, rgba(18, 28, 50, 0.88) 0%, rgba(12, 19, 36, 0.55) 55%, transparent 78%);
+    animation: orbDrift3 12s ease-in-out infinite alternate;
+  }
+  .bg-orb.o4 {
+    width: 56vmax;
+    height: 46vmax;
+    left: 22%;
+    bottom: 6%;
+    background: radial-gradient(circle, rgba(154, 178, 218, 0.34) 0%, rgba(88, 112, 158, 0.16) 50%, transparent 72%);
+    animation: orbDrift2 11s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes orbDrift1 {
+    0% { transform: translate(-50%, 0%) scale(1); }
+    50% { transform: translate(-44%, 14%) scale(1.08); }
+    100% { transform: translate(-55%, 6%) scale(0.96); }
+  }
+  @keyframes orbDrift2 {
+    0% { transform: translate(0%, 0%) scale(1); }
+    50% { transform: translate(12%, -10%) scale(1.1); }
+    100% { transform: translate(-6%, 8%) scale(0.95); }
+  }
+  @keyframes orbDrift3 {
+    0% { transform: translate(0%, 0%) scale(1); }
+    100% { transform: translate(-14%, 12%) scale(1.12); }
+  }
+  #bgWaveCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .cursor-glow {
+    position: fixed;
+    width: 480px;
+    height: 480px;
+    margin: -240px 0 0 -240px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.05) 45%, transparent 72%);
+    transition: opacity 0.35s ease;
+  }
+  .cursor-glow.on { opacity: 1; }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 20px 42px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(10, 16, 29, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--soft);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .nav-pill:hover {
+    color: #fff;
+    border-color: var(--line-strong);
+    background: rgba(20, 30, 52, 0.9);
+    transform: translateY(-1px);
+  }
+  .nav-pill.accent-cyan {
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+  }
+  .nav-pill.accent-amber {
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    animation: pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+    80%, 100% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    animation: fadeSlide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .view.active { display: flex; }
+  #view-hub.active { justify-content: flex-start; padding-top: 4px; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Top 1/3: Contact Info Card */
+  .hub-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .contact-card {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto 22px;
+    padding: 16px 4px 24px;
+    min-height: clamp(150px, 22dvh, 200px);
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .contact-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .contact-id {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .contact-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.22), rgba(165, 180, 252, 0.22));
+    border: 1px solid rgba(186, 208, 240, 0.34);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e0f2fe;
+    flex: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .contact-name {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    background: linear-gradient(120deg, #ffffff 18%, #bae6fd 58%, #a5b4fc 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .contact-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--soft);
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(186, 208, 240, 0.18);
+    background: rgba(9, 15, 29, 0.42);
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: none;
+  }
+  .contact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    color: var(--soft);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .contact-chip svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    opacity: 0.92;
+  }
+  .contact-chip:hover {
+    color: #fff;
+    border-color: rgba(125, 211, 252, 0.5);
+    background: rgba(24, 38, 66, 0.72);
+    transform: translateY(-1px);
+  }
+
+  /* Split Two-Portal Side-by-Side Layout (~1/3 viewport height, Portrait + Landscape) */
+  .portal-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .portal-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    padding: 18px 20px;
+    border-radius: 22px;
+    min-height: clamp(210px, 33dvh, 285px);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(28px) saturate(195%);
+    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    box-shadow: var(--glass-shadow);
+    color: var(--text);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease, box-shadow 0.3s ease, background 0.28s ease;
+    width: 100%;
+    font-family: inherit;
+  }
+  .portal-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .portal-btn.certs::before {
+    background: radial-gradient(520px circle at 20% 15%, rgba(165, 180, 252, 0.18), rgba(99, 102, 241, 0.08) 45%, transparent 72%);
+  }
+  .portal-btn.tools::before {
+    background: radial-gradient(520px circle at 80% 15%, rgba(125, 211, 252, 0.18), rgba(59, 130, 246, 0.08) 45%, transparent 72%);
+  }
+  .portal-btn:hover {
+    transform: translateY(-5px);
+    background: var(--surface-hover);
+  }
+  .portal-btn:hover::before { opacity: 1; }
+  .portal-btn.certs:hover {
+    border-color: rgba(165, 180, 252, 0.48);
+    box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.85), 0 0 42px -10px rgba(129, 140, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .portal-btn.tools:hover {
+    border-color: rgba(125, 211, 252, 0.52);
+    box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.85), 0 0 42px -10px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .portal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+    position: relative;
+    z-index: 2;
+  }
+  .portal-tag, .portal-count { white-space: nowrap; }
+  .portal-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+  .portal-btn.certs .portal-tag {
+    background: rgba(165, 180, 252, 0.14);
+    border: 1px solid rgba(165, 180, 252, 0.34);
+    color: #e0e7ff;
+  }
+  .portal-btn.tools .portal-tag {
+    background: rgba(125, 211, 252, 0.14);
+    border: 1px solid rgba(125, 211, 252, 0.34);
+    color: #e0f2fe;
+  }
+  .portal-count {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .portal-visual {
+    position: relative;
+    z-index: 2;
+    margin: 10px 0;
+    height: 86px;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(9, 15, 29, 0.44);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .portal-visual svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .portal-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .portal-body h2 {
+    margin: 0 0 4px;
+    font-size: clamp(1.18rem, 2vw, 1.5rem);
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .portal-body p {
+    margin: 0 0 12px;
+    color: var(--soft);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .portal-chips {
+    display: none;
+  }
+  .chip {
+    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    color: var(--soft);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .portal-cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 12px;
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .portal-btn.certs .portal-cta {
+    background: linear-gradient(135deg, rgba(165, 180, 252, 0.28), rgba(99, 102, 241, 0.22));
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 10px 26px -8px rgba(79, 70, 229, 0.45);
+  }
+  .portal-btn.tools .portal-cta {
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.28), rgba(56, 189, 248, 0.20));
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.44), 0 10px 26px -8px rgba(14, 165, 233, 0.45);
+  }
+  .portal-btn:hover .portal-cta { transform: translateX(3px); }
+
+  /* Subpage Header */
+  .sub-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    margin-bottom: 22px;
+  }
+  .sub-header h2 {
+    margin: 4px 0 6px;
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    letter-spacing: -0.025em;
+    color: #fff;
+  }
+  .sub-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Filter Pills */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filter-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(14, 21, 36, 0.72);
+    color: var(--soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover {
+    border-color: var(--line-strong);
+    color: #fff;
+  }
+  .filter-btn.active {
+    background: rgba(165, 180, 252, 0.18);
+    border-color: rgba(165, 180, 252, 0.48);
+    color: #e0e7ff;
+  }
+
+  /* AI Tools Grid */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--glass-shadow);
+    padding: 22px;
+    transition: transform 0.28s ease, border-color 0.25s ease;
+  }
+  .tool-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+  .tool-preview {
+    height: 126px;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(5, 8, 16, 0.72);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .tool-preview svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .tool-badge {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tool-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.22rem;
+    color: #fff;
+  }
+  .tool-card p {
+    margin: 0 0 12px;
+    color: var(--soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .tool-card ul {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .tool-card li { margin-bottom: 4px; }
+  .tool-card li::marker { color: var(--cyan); }
+  .tool-launch {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .tool-launch:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+  }
+
+  /* Certifications Grid */
+  .cert-featured {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    border-radius: 22px;
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(14, 21, 36, 0.82) 55%, rgba(129, 140, 248, 0.12));
+    box-shadow: var(--glass-shadow);
+    margin-bottom: 22px;
+  }
+  .cert-featured img {
+    width: 86px;
+    height: 86px;
+    border-radius: 16px;
+    background: #fff;
+    padding: 6px;
+    object-fit: contain;
+    flex: none;
+  }
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .cert-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+  }
+  .cert-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(129, 140, 248, 0.45);
+  }
+  .cert-card img {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #fff;
+    padding: 5px;
+    object-fit: contain;
+    flex: none;
+  }
+  .cert-org {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--indigo);
+    margin-bottom: 3px;
+  }
+  .cert-title {
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: #fff;
+    line-height: 1.35;
+  }
+  .cert-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .cert-meta a {
+    color: var(--cyan);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .cert-meta a:hover { text-decoration: underline; }
+
+  .info-box {
+    margin-top: 22px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+    background: rgba(14, 21, 36, 0.52);
+    color: var(--soft);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .info-box strong { color: #fff; }
+
+  footer.site-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  footer.site-footer a {
+    color: var(--soft);
+    text-decoration: none;
+  }
+  footer.site-footer a:hover { color: #fff; text-decoration: underline; }
+
+  @media (max-width: 860px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .cert-featured { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Portrait Mobile: keep BOTH portals side-by-side (1fr 1fr) fitting cleanly in one screen */
+  @media (max-width: 640px) {
+    .app-shell { padding: 12px 10px 24px; }
+    .topbar { margin-bottom: 10px; gap: 6px; }
+    .nav-pill { padding: 6px 10px; font-size: 0.76rem; }
+    .status-pill { padding: 5px 10px; font-size: 0.72rem; }
+    .contact-card { padding: 10px 2px 16px; min-height: clamp(135px, 20dvh, 175px); border-radius: 0; margin-bottom: 12px; gap: 12px; }
+    .contact-avatar { width: 36px; height: 36px; border-radius: 10px; font-size: 0.8rem; }
+    .hub-kicker { font-size: 0.6rem; margin-bottom: 2px; }
+    .contact-name { font-size: 1.08rem; }
+    .contact-loc { font-size: 0.65rem; padding: 4px 8px; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; }
+    .contact-chip { padding: 5px 8px; font-size: 0.7rem; border-radius: 8px; gap: 5px; }
+    .contact-chip svg { width: 13px; height: 13px; }
+    .portal-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+    }
+    .portal-btn {
+      padding: 12px 10px;
+      border-radius: 18px;
+      min-height: clamp(195px, 32dvh, 250px);
+    }
+    .portal-tag { font-size: 0.56rem; padding: 3px 6px; letter-spacing: 0.04em; }
+    .portal-count { font-size: 0.62rem; }
+    .portal-visual { height: 68px; margin: 8px 0; border-radius: 11px; }
+    .portal-body h2 { font-size: 1.02rem; margin-bottom: 4px; }
+    .portal-body p {
+      font-size: 0.72rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .portal-chips { gap: 4px; margin-bottom: 12px; }
+    .chip { font-size: 0.62rem; padding: 3px 6px; border-radius: 6px; }
+    .portal-cta {
+      width: 100%;
+      font-size: 0.76rem;
+      padding: 9px 8px;
+      border-radius: 10px;
+    }
+    footer.site-footer { margin-top: 16px; padding-top: 10px; font-size: 0.72rem; }
+  }
+
+  /* Landscape Mobile / Compact Short Screens */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .app-shell { padding: 10px 14px 18px; }
+    .topbar { margin-bottom: 8px; }
+    .contact-card { padding: 10px 14px; margin-bottom: 10px; gap: 6px; }
+    .contact-name { font-size: 1.15rem; }
+    .contact-chip { padding: 4px 8px; font-size: 0.72rem; }
+    .portal-split { min-height: calc(100dvh - 140px); gap: 12px; }
+    .portal-btn { padding: 14px 16px; }
+    .portal-visual { height: 100px; margin: 8px 0; }
+    .portal-body p { display: none; }
+    .portal-chips { margin-bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div class="bg-orb o4"></div>
+</div>
+<canvas id="bgWaveCanvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<div class="app-shell">
+
+
+  <!-- VIEW 1: SPLIT TWO-PORTAL HUB (Left: Certifications | Right: AI Tools) -->
+  <section class="view active" id="view-hub" aria-label="Main Portal Hub">
+    <header class="contact-card" aria-label="Contact Information">
+      <div class="contact-top">
+        <div class="contact-id">
+          <div class="contact-avatar" aria-hidden="true">YM</div>
+          <div>
+            <span class="hub-kicker">Contact Info · AI Tools Hub</span>
+            <h1 class="contact-name">Yousif Moawad Abd-Elsamad</h1>
+          </div>
+        </div>
+        <span class="contact-loc">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Giza, Egypt
+        </span>
+      </div>
+      <div class="contact-links">
+        <a class="contact-chip" href="mailto:yousifmoawaad@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          yousifmoawaad@gmail.com
+        </a>
+        <a class="contact-chip" href="tel:+201101132525">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          01101132525
+        </a>
+        <a class="contact-chip" href="tel:+201129002901">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          01129002901
+        </a>
+        <a class="contact-chip" href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="contact-chip" href="https://www.linkedin.com/in/yousif-m-abdelsamad-4983271bb" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#38bdf8" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          LinkedIn
+        </a>
+        <a class="contact-chip" href="https://g.dev/youz" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          g.dev/youz
+        </a>
+        <a class="contact-chip" href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Portfolio
+        </a>
+      </div>
+    </header>
+
+    <div class="portal-split">
+      <!-- LEFT PORTAL: CERTIFICATIONS -->
+      <button type="button" class="portal-btn certs" id="openCerts" aria-label="Open Certifications full page">
+        <div class="portal-top">
+          <span class="portal-tag">Verified</span>
+          <span class="portal-count">10 BADGES</span>
+        </div>
+
+        <div class="portal-visual" aria-hidden="true">
+          <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="certGrad" x1="0" y1="0" x2="420" y2="190" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f59e0b" stop-opacity="0.35"/>
+                <stop offset="1" stop-color="#818cf8" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(148,163,184,0.14)" stroke-width="1">
+              <line x1="0" y1="48" x2="420" y2="48"/>
+              <line x1="0" y1="95" x2="420" y2="95"/>
+              <line x1="0" y1="142" x2="420" y2="142"/>
+              <line x1="105" y1="0" x2="105" y2="190"/>
+              <line x1="210" y1="0" x2="210" y2="190"/>
+              <line x1="315" y1="0" x2="315" y2="190"/>
+            </g>
+            <!-- Concentric HUD Calibration Rings -->
+            <circle cx="210" cy="95" r="66" stroke="rgba(245,158,11,0.28)" stroke-width="1.2" stroke-dasharray="5 5"/>
+            <circle cx="210" cy="95" r="46" stroke="url(#certGrad)" stroke-width="2"/>
+            <circle cx="210" cy="95" r="28" fill="rgba(245,158,11,0.12)" stroke="#fbbf24" stroke-width="1.6"/>
+            <!-- Ribbon / Shield Emblem -->
+            <path d="M210 75 L224 83 V98 C224 107 217 113 210 116 C203 113 196 107 196 98 V83 L210 75Z" fill="rgba(251,191,36,0.2)" stroke="#fcd34d" stroke-width="1.8"/>
+            <path d="M204 95 L208.5 99.5 L217 90" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Node Pills -->
+            <rect x="28" y="34" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(245,158,11,0.4)"/>
+            <text x="40" y="50" fill="#fde68a" font-size="10" font-family="monospace">IASSC ICGB</text>
+            <rect x="296" y="34" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(129,140,248,0.45)"/>
+            <text x="312" y="50" fill="#c7d2fe" font-size="10" font-family="monospace">GOOGLE AI</text>
+            <rect x="28" y="132" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(52,211,153,0.4)"/>
+            <text x="44" y="148" fill="#a7f3d0" font-size="10" font-family="monospace">NVIDIA</text>
+            <rect x="296" y="132" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(244,114,182,0.4)"/>
+            <text x="308" y="148" fill="#fbcfe8" font-size="10" font-family="monospace">ANTHROPIC</text>
+          </svg>
+        </div>
+
+        <div class="portal-body">
+          <h2>Certifications</h2>
+          <p>IASSC Certified Green Belt, Google Developer Program, NVIDIA Community, and Anthropic Claude Academy credentials with verification links.</p>
+          <div class="portal-chips">
+            <span class="chip">Lean Six Sigma</span>
+            <span class="chip">Google (5)</span>
+            <span class="chip">NVIDIA (1)</span>
+            <span class="chip">Anthropic (3)</span>
+          </div>
+          <span class="portal-cta">Open Certifications →</span>
+        </div>
+      </button>
+
+      <!-- RIGHT PORTAL: AI TOOLS -->
+      <button type="button" class="portal-btn tools" id="openTools" aria-label="Open AI Tools full page">
+        <div class="portal-top">
+          <span class="portal-tag">Live AI</span>
+          <span class="portal-count">04 TOOLS</span>
+        </div>
+
+        <div class="portal-visual" aria-hidden="true">
+          <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
+              <line x1="0" y1="38" x2="420" y2="38"/>
+              <line x1="0" y1="76" x2="420" y2="76"/>
+              <line x1="0" y1="114" x2="420" y2="114"/>
+              <line x1="0" y1="152" x2="420" y2="152"/>
+              <line x1="70" y1="0" x2="70" y2="190"/>
+              <line x1="140" y1="0" x2="140" y2="190"/>
+              <line x1="210" y1="0" x2="210" y2="190"/>
+              <line x1="280" y1="0" x2="280" y2="190"/>
+              <line x1="350" y1="0" x2="350" y2="190"/>
+            </g>
+            <!-- Wireframe Bracket / CAD Nesting Blueprint -->
+            <rect x="44" y="34" width="150" height="118" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.6"/>
+            <path d="M62 56 H134 V86 H174 V134 H62 Z" fill="rgba(56,189,248,0.14)" stroke="#7dd3fc" stroke-width="1.5"/>
+            <circle cx="88" cy="108" r="11" stroke="#34d399" stroke-width="1.6"/>
+            <circle cx="146" cy="112" r="7" stroke="#34d399" stroke-width="1.6"/>
+            <text x="52" y="146" fill="#7dd3fc" font-size="9" font-family="monospace">DXF · NEST 88.4%</text>
+            <!-- Telemetry SPC / CNC Waveform -->
+            <rect x="220" y="34" width="156" height="54" rx="8" fill="rgba(15,23,42,0.85)" stroke="rgba(52,211,153,0.4)"/>
+            <polyline points="232,68 254,60 276,65 298,48 320,56 342,44 364,52" stroke="#34d399" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="230" y1="44" x2="366" y2="44" stroke="rgba(245,158,11,0.5)" stroke-dasharray="3 3"/>
+            <text x="232" y="81" fill="#a7f3d0" font-size="9" font-family="monospace">SPC · Cpk 1.64 PASS</text>
+            <!-- CNC Status Bar -->
+            <rect x="220" y="98" width="156" height="54" rx="8" fill="rgba(15,23,42,0.85)" stroke="rgba(56,189,248,0.35)"/>
+            <rect x="232" y="112" width="94" height="8" rx="4" fill="#38bdf8"/>
+            <rect x="232" y="126" width="66" height="8" rx="4" fill="#818cf8"/>
+            <text x="336" y="120" fill="#bae6fd" font-size="9" font-family="monospace">OEE</text>
+            <text x="334" y="135" fill="#fff" font-size="11" font-family="monospace" font-weight="bold">91%</text>
+          </svg>
+        </div>
+
+        <div class="portal-body">
+          <h2>AI Tools</h2>
+          <p>Launch production-ready tools for drawing-to-quote CAM, 8D/CAPA quality analysis, CNC fault tracking, and real-time thickness SPC.</p>
+          <div class="portal-chips">
+            <span class="chip">Drawing-to-Prod</span>
+            <span class="chip">8D / CAPA</span>
+            <span class="chip">CNC Faults</span>
+            <span class="chip">Sheet SPC</span>
+          </div>
+          <span class="portal-cta">Open AI Tools →</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: FULL CERTIFICATIONS PAGE -->
+  <section class="view" id="view-certs" aria-label="Certifications full page">
+    <div class="sub-header">
+      <div>
+        <span class="hub-kicker" style="color:var(--amber)">Verified Credentials</span>
+        <h2>Certifications (10)</h2>
+        <p>Quality management, AI engineering, cloud, and agentic workflow credentials.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="nav-pill" data-goto="hub">← Back to Hub</button>
+        <button type="button" class="nav-pill accent-cyan" data-goto="tools">Switch to AI Tools →</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="certFilters" role="tablist" aria-label="Filter certifications by provider">
+      <button type="button" class="filter-btn active" data-org="all">All (10)</button>
+      <button type="button" class="filter-btn" data-org="iassc">Lean Six Sigma (1)</button>
+      <button type="button" class="filter-btn" data-org="google">Google (5)</button>
+      <button type="button" class="filter-btn" data-org="nvidia">NVIDIA (1)</button>
+      <button type="button" class="filter-btn" data-org="anthropic">Anthropic (3)</button>
+    </div>
+
+    <!-- Featured Green Belt -->
+    <div class="cert-featured" data-org-item="iassc">
+      <img src="/assets/badges/iassc-green-belt.png" alt="IASSC Certified Green Belt seal">
+      <div>
+        <div class="cert-org">Featured · Lean Six Sigma</div>
+        <div class="cert-title" style="font-size:1.18rem">IASSC Certified Green Belt (ICGB)</div>
+        <div class="cert-meta">International Association for Six Sigma Certification · <a href="https://iassc.org/contact/verify-a-certificate/" target="_blank" rel="noopener">Verify on IASSC ↗</a></div>
+      </div>
+    </div>
+
+    <div class="cert-grid" id="certGrid">
+      <article class="cert-card" data-org-item="google">
+        <img src="/assets/badges/google-developer-program.png" alt="Google Developer Program badge">
+        <div>
+          <div class="cert-org">Google</div>
+          <div class="cert-title">Google Developer Program Premium Tier</div>
+          <div class="cert-meta">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify ↗</a></div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="google">
+        <img src="/assets/badges/google-skills.png" alt="Google Skills badge">
+        <div>
+          <div class="cert-org">Google</div>
+          <div class="cert-title">Google Skills</div>
+          <div class="cert-meta">Dec 2026</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="google">
+        <img src="/assets/badges/gemini-agent-ready.png" alt="Gemini Agent Ready badge">
+        <div>
+          <div class="cert-org">Google</div>
+          <div class="cert-title">Gemini Agent Ready</div>
+          <div class="cert-meta">Nov 2026</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="google">
+        <img src="/assets/badges/gear-scaling-agents.png" alt="GEAR Scaling Agents Across the Enterprise badge">
+        <div>
+          <div class="cert-org">Google</div>
+          <div class="cert-title">GEAR Scaling Agents Across the Enterprise</div>
+          <div class="cert-meta">Dec 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify ↗</a></div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="google">
+        <img src="/assets/badges/kaggle-code-uploader.png" alt="Kaggle Code Uploader badge">
+        <div>
+          <div class="cert-org">Google · Kaggle</div>
+          <div class="cert-title">Kaggle Code Uploader Badge</div>
+          <div class="cert-meta">Kaggle</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="nvidia">
+        <img src="/assets/badges/google-cloud-nvidia-community.png" alt="Google Cloud and NVIDIA Community Member badge">
+        <div>
+          <div class="cert-org">NVIDIA</div>
+          <div class="cert-title">Google Cloud &amp; NVIDIA Community Member</div>
+          <div class="cert-meta">Nov 2026</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="anthropic">
+        <img src="/assets/badges/claude-human-agent-teams.png" alt="Building effective human-agent teams badge">
+        <div>
+          <div class="cert-org">Anthropic</div>
+          <div class="cert-title">Building effective human-agent teams (beta)</div>
+          <div class="cert-meta">Anthropic, Dec 2026</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="anthropic">
+        <img src="/assets/badges/claude-ai-fluency.png" alt="AI Fluency badge">
+        <div>
+          <div class="cert-org">Anthropic</div>
+          <div class="cert-title">AI Fluency: Framework and foundations</div>
+          <div class="cert-meta">Anthropic, Dec 2026</div>
+        </div>
+      </article>
+
+      <article class="cert-card" data-org-item="anthropic">
+        <img src="/assets/badges/claude-ai-capabilities.png" alt="AI capabilities and limitations badge">
+        <div>
+          <div class="cert-org">Anthropic</div>
+          <div class="cert-title">AI capabilities and limitations</div>
+          <div class="cert-meta">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify ↗</a></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="info-box">
+      <strong>In progress (Coursera, not completed):</strong> Google courses such as Introduction to AI, AI for Data Analysis, AI Fundamentals and Google Project Management.
+    </div>
+  </section>
+
+  <!-- VIEW 3: FULL AI TOOLS PAGE -->
+  <section class="view" id="view-tools" aria-label="AI Tools full page">
+    <div class="sub-header">
+      <div>
+        <span class="hub-kicker">Production · Quality · Telemetry</span>
+        <h2>AI Tools (4)</h2>
+        <p>Four tools for sheet-metal production, quoting, 8D/CAPA quality analysis, and shop-floor monitoring.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="nav-pill" data-goto="hub">← Back to Hub</button>
+        <button type="button" class="nav-pill accent-amber" data-goto="certs">← Switch to Certifications</button>
+      </div>
+    </div>
+
+    <div class="tools-grid">
+      <!-- Tool 1 -->
+      <article class="tool-card">
+        <div class="tool-preview" aria-hidden="true">
+          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="18" y="16" width="170" height="94" rx="6" stroke="#38bdf8" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+            <path d="M34 32 H112 V58 H168 V94 H34 Z" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
+            <circle cx="64" cy="70" r="10" stroke="#34d399" stroke-width="1.6"/>
+            <circle cx="136" cy="76" r="6" stroke="#34d399" stroke-width="1.6"/>
+            <text x="206" y="42" fill="#7dd3fc" font-size="10" font-family="monospace">CUT LENGTH: 1,420 mm</text>
+            <text x="206" y="64" fill="#a7f3d0" font-size="10" font-family="monospace">NEST UTIL:  88.4%</text>
+            <text x="206" y="86" fill="#cbd5e1" font-size="10" font-family="monospace">G-CODE:     READY</text>
+          </svg>
+        </div>
+        <span class="tool-badge">Production · Quote · CAM</span>
+        <h3>Drawing-to-Production AI</h3>
+        <p>Upload a part drawing (PDF, image or DXF) and go from drawing to quote and cutting program.</p>
+        <ul>
+          <li>AI reads material, thickness, quantity, holes, slots and GD&amp;T</li>
+          <li>Exact DXF geometry: cut length, pierces, area and weight</li>
+          <li>Laser time estimate, EGP quote (editable rates), printable PDF</li>
+          <li>Real sheet nesting with utilisation % and starter G-code</li>
+        </ul>
+        <a class="tool-launch" href="/drawing-to-production">Open Drawing-to-Production →</a>
+      </article>
+
+      <!-- Tool 2 -->
+      <article class="tool-card">
+        <div class="tool-preview" aria-hidden="true">
+          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="28" y1="63" x2="195" y2="63" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="60" y1="26" x2="88" y2="63" stroke="#818cf8" stroke-width="1.5"/>
+            <line x1="110" y1="26" x2="138" y2="63" stroke="#818cf8" stroke-width="1.5"/>
+            <line x1="60" y1="100" x2="88" y2="63" stroke="#34d399" stroke-width="1.5"/>
+            <line x1="110" y1="100" x2="138" y2="63" stroke="#34d399" stroke-width="1.5"/>
+            <polygon points="195,55 215,63 195,71" fill="#38bdf8"/>
+            <text x="228" y="44" fill="#fde68a" font-size="10" font-family="monospace">8D / CAPA D1–D8</text>
+            <text x="228" y="66" fill="#a7f3d0" font-size="10" font-family="monospace">Cp / Cpk: COMPUTED</text>
+            <text x="228" y="88" fill="#cbd5e1" font-size="10" font-family="monospace">PFMEA RPN TRACKER</text>
+          </svg>
+        </div>
+        <span class="tool-badge">Quality · 8D / CAPA</span>
+        <h3>AI Quality Agent (8D/CAPA Copilot)</h3>
+        <p>Describe a nonconformance (NCR text, measurements, optional defect photo or CSV of readings) and get a full D1–D8 report.</p>
+        <ul>
+          <li>6M Ishikawa diagram + two 5-Why chains (occurrence and escape)</li>
+          <li>Capability stats (mean, σ, Cp, Cpk) computed from your CSV</li>
+          <li>PFMEA line with S/O/D, RPN and Action Priority, before and after</li>
+          <li>CAPA tracker saved in your browser, printable 8D report (PDF)</li>
+        </ul>
+        <a class="tool-launch" href="/quality-agent">Open Quality Agent →</a>
+      </article>
+
+      <!-- Tool 3 -->
+      <article class="tool-card">
+        <div class="tool-preview" aria-hidden="true">
+          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="72" cy="63" r="36" stroke="rgba(148,163,184,0.2)" stroke-width="8"/>
+            <path d="M72 27 A36 36 0 1 1 38 76" stroke="#34d399" stroke-width="8" stroke-linecap="round"/>
+            <text x="56" y="68" fill="#fff" font-size="14" font-family="monospace" font-weight="bold">91%</text>
+            <rect x="136" y="24" width="202" height="22" rx="6" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.35)"/>
+            <text x="148" y="39" fill="#6ee7b7" font-size="10" font-family="monospace">● CNC-01 RUNNING · OK</text>
+            <rect x="136" y="54" width="202" height="22" rx="6" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.4)"/>
+            <text x="148" y="69" fill="#fcd34d" font-size="10" font-family="monospace">▲ CNC-03 PM RECOMMENDED</text>
+            <rect x="136" y="84" width="202" height="22" rx="6" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.3)"/>
+            <text x="148" y="99" fill="#bae6fd" font-size="10" font-family="monospace">↻ RECURRENCE MONITOR ON</text>
+          </svg>
+        </div>
+        <span class="tool-badge">CNC · Maintenance</span>
+        <h3>AI-Based CNC Fault Tracking System</h3>
+        <p>Interactive demo that logs machine events (machine, alarm code, downtime, cycle time) and flags recurring CNC faults early.</p>
+        <ul>
+          <li>Rule-based detection of thresholds, recurrence and trends</li>
+          <li>Predicted fault risk score and alerts such as “PM recommended”</li>
+          <li>History saved in your browser</li>
+        </ul>
+        <a class="tool-launch" href="https://yousif5991-max.github.io/cnc-ai/" target="_blank" rel="noopener">Open CNC Fault Tracking ↗</a>
+      </article>
+
+      <!-- Tool 4 -->
+      <article class="tool-card">
+        <div class="tool-preview" aria-hidden="true">
+          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="22" y1="28" x2="338" y2="28" stroke="#f59e0b" stroke-opacity="0.6" stroke-dasharray="4 4"/>
+            <line x1="22" y1="63" x2="338" y2="63" stroke="#38bdf8" stroke-opacity="0.35"/>
+            <line x1="22" y1="98" x2="338" y2="98" stroke="#f59e0b" stroke-opacity="0.6" stroke-dasharray="4 4"/>
+            <polyline points="28,66 68,54 108,61 148,46 188,68 228,57 268,49 308,62 332,56" stroke="#34d399" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="148" cy="46" r="4" fill="#34d399"/>
+            <circle cx="268" cy="49" r="4" fill="#34d399"/>
+            <text x="26" y="22" fill="#fcd34d" font-size="9" font-family="monospace">UCL +0.05 mm</text>
+            <text x="26" y="113" fill="#fcd34d" font-size="9" font-family="monospace">LCL -0.05 mm</text>
+            <text x="242" y="22" fill="#6ee7b7" font-size="9" font-family="monospace">FPY · IN TOLERANCE</text>
+          </svg>
+        </div>
+        <span class="tool-badge">Quality Control · SPC</span>
+        <h3>Real-Time Sheet Metal Thickness Measurement App</h3>
+        <p>Interactive demo that checks sheet thickness readings against specification limits and plots them on an SPC control chart.</p>
+        <ul>
+          <li>Instant Pass/Fail against target ± tolerance</li>
+          <li>Part-number logging and first-pass yield</li>
+          <li>SPC individuals (X) chart, CSV export</li>
+        </ul>
+        <a class="tool-launch" href="https://yousif5991-max.github.io/sheet-qc/" target="_blank" rel="noopener">Open Thickness Measurement ↗</a>
+      </article>
+    </div>
+
+    <div class="info-box">
+      <strong>How it works:</strong> Static front end + serverless API on Cloudflare. The AI (Interfaze vision/OCR LLM) is called only from the server, so no key ever reaches the browser. AI output is treated as a draft: numbers that matter are recomputed in code, every AI-read value is shown and editable, and generated G-code is marked as unverified.
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    Built by <strong>Yousif Moawad Abd-Elsamad</strong> ·
+    <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> ·
+    <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> ·
+    <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a>
+  </footer>
+</div>
+
+<script>
+  const views = {
+    hub: document.getElementById('view-hub'),
+    certs: document.getElementById('view-certs'),
+    tools: document.getElementById('view-tools')
+  };
+  function showView(name) {
+    Object.keys(views).forEach((k) => {
+      views[k].classList.toggle('active', k === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('openCerts').addEventListener('click', () => showView('certs'));
+  document.getElementById('openTools').addEventListener('click', () => showView('tools'));
+
+  document.querySelectorAll('[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => showView(btn.getAttribute('data-goto')));
+  });
+
+  // Certifications filter
+  const filterBtns = document.querySelectorAll('#certFilters .filter-btn');
+  const certItems = document.querySelectorAll('[data-org-item]');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const org = btn.getAttribute('data-org');
+      filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      certItems.forEach((el) => {
+        const match = org === 'all' || el.getAttribute('data-org-item') === org;
+        el.style.display = match ? '' : 'none';
+      });
+    });
+  });
+
+  // Keyboard shortcut: Esc returns to split hub
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') showView('hub');
+  });
+
+  // Subtle cursor glow on pointer devices
+  const glow = document.getElementById('cursorGlow');
+  if (window.matchMedia('(hover: hover)').matches && glow) {
+    window.addEventListener('pointermove', (e) => {
+      glow.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      glow.classList.add('on');
+    }, { passive: true });
+  }
+
+  // Ultra-HD Dense 3D Shimmering Dot-Wave Lattice (No floating particles)
+  (function initWaveBg() {
+    const canvas = document.getElementById('bgWaveCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, rafId = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function draw(ts) {
+      const t = (ts || 0) * 0.00078;
+      ctx.clearRect(0, 0, w, h);
+
+      // Ultra-dense HD 3D dot-wave mesh
+      const cols = Math.max(68, Math.min(165, Math.floor(w / 8)));
+      const rows = Math.max(54, Math.min(125, Math.floor(h / 8)));
+      const stepX = w / (cols - 1);
+      const stepY = h / (rows - 1);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = c / (cols - 1);
+          const ny = r / (rows - 1);
+          const wave1 = Math.sin(nx * 6.4 + t * 1.5 + Math.cos(ny * 4.6 - t * 1.1));
+          const wave2 = Math.cos(ny * 5.8 - t * 1.2 + nx * 3.1);
+          const elevation = (wave1 + wave2) * 0.5;
+
+          const x = c * stepX + Math.sin(ny * 4.8 + t) * 11;
+          const y = r * stepY + elevation * 20;
+
+          const band = Math.max(0, elevation + 0.42);
+          const alpha = Math.min(0.62, band * 0.40);
+          if (alpha < 0.025) continue;
+
+          const radius = 0.45 + band * 0.72;
+          ctx.fillStyle = `rgba(214, 230, 255, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (!reduceMotion) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    }
+
+    if (rafId) window.cancelAnimationFrame(rafId);
+    rafId = window.requestAnimationFrame(draw);
+  })();
+</script>
+</body>
+</html>

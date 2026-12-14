@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
+<title>AI Quality Agent · 8D / CAPA Copilot</title>
+<meta name="description" content="Describe a nonconformance and get a full 8D report: Ishikawa, 5-Why, containment, corrective and preventive actions, PFMEA update and CAPA tracking.">
+<link rel="stylesheet" href="/assets/styles.css?v=1">
+<style>
+body[data-print="report"] .wrap>*:not(#reportSec){display:none!important}
+body[data-print="report"] #reportSec .no-print{display:none!important}
+.trk-actions td select{padding:4px 6px;font-size:.8rem}
+</style>
+</head><body><div class="wrap">
+<div class="top"><a class="back" href="/">← All tools</a><span class="badge ok">Real AI · Interfaze</span></div>
+<header class="hero"><h1>AI Quality Agent · 8D / CAPA Copilot</h1>
+<p>Describe a nonconformance. The agent drafts a full 8D (D1–D8) with a 6M Ishikawa, 5-Why chains for occurrence and escape, containment, corrective and preventive actions and a PFMEA update. Capability statistics are computed in your browser from the CSV you upload. Save the CAPA to the tracker (stored in this browser) and follow it to closure.</p></header>
+<div id="banner" class="banner" role="alert" aria-live="polite"></div>
+
+<div class="grid-main">
+<div class="stack">
+ <div class="card"><h2>1 · Nonconformance</h2>
+  <div class="btns" style="margin-bottom:10px"><span class="small muted">Samples:</span><button class="ghost sm" type="button" data-sample="0">Laser burr</button><button class="ghost sm" type="button" data-sample="1">Hole position</button><button class="ghost sm" type="button" data-sample="2">Bend angle</button></div>
+  <div class="row r2"><label>Part / drawing<input id="part" placeholder="MB-204 Rev B mounting bracket"></label><label>Process step<select id="process"><option>Laser cutting</option><option>CNC punching</option><option>Press-brake bending</option><option>Welding</option><option>Powder coating / painting</option><option>Zinc plating (outsourced)</option><option>Assembly</option><option>Incoming material</option><option>Final inspection</option><option>Other</option></select></label></div>
+  <div class="row r2"><label>Machine / line<input id="machine" placeholder="Trumpf TruLaser 3030 fiber"></label><label>Found by<select id="source"><option>Internal (in-process)</option><option>Final inspection</option><option>Customer complaint</option><option>Supplier / incoming</option><option>Audit</option></select></label></div>
+  <div class="row r2"><label>Qty affected<input id="qty" placeholder="e.g. 46 of 120"></label><label>Date found<input id="date" type="date"></label></div>
+  <label>Description (NCR text)<textarea id="ncr" rows="6" placeholder="What is wrong, where, how many, how it was detected, requirement vs. actual…"></textarea></label>
+  <label style="margin-top:10px">Measurements / extra notes<textarea id="meas" rows="3" placeholder="e.g. burr height 0.35–0.6 mm vs 0.2 max; nozzle last changed 3 shifts ago"></textarea></label>
+ </div>
+ <div class="card"><h2>2 · Evidence (optional)</h2>
+  <label>CSV of readings (one numeric column, or pick a column)<input type="file" id="csv" accept=".csv,.txt,text/csv"></label>
+  <div class="row r4" style="margin-top:8px"><label>Column<select id="csvCol"></select></label><label>LSL<input id="lsl" type="number" step="any"></label><label>Nominal<input id="nom" type="number" step="any"></label><label>USL<input id="usl" type="number" step="any"></label></div>
+  <div id="stats" class="small"></div>
+  <label style="margin-top:8px">Defect photo<input type="file" id="photo" accept="image/*"></label>
+  <div id="photoPrev"></div>
+  <div class="btns" style="margin-top:12px"><button class="primary" id="go" type="button">Run 8D analysis with AI</button><button class="ghost" id="clear" type="button">Clear</button></div>
+ </div>
+ <div class="card"><h2>CAPA tracker <span class="small muted" id="trkCount"></span></h2>
+  <div id="tracker"></div>
+  <div class="btns" style="margin-top:8px"><button class="sm ghost" id="trkExport" type="button">Export JSON</button><label class="btn sm ghost" style="flex-direction:row">Import<input type="file" id="trkImport" accept=".json" hidden></label></div>
+  <p class="small muted" style="margin:6px 0 0">Saved only in this browser (localStorage). Export to keep a backup.</p>
+ </div>
+</div>
+
+<div class="stack">
+ <div id="empty" class="card"><div class="empty">Fill in the NCR (or load a sample) and run the analysis.<br><span class="small">The agent returns a structured 8D you can review, edit in the tracker, print and track.</span></div></div>
+ <div id="loading" class="card" hidden><div class="loading"><span class="spinner"></span><span>AI is analysing the nonconformance and drafting the 8D… usually 20–60 s</span></div></div>
+ <section id="reportSec" hidden class="card"></section>
+</div>
+</div>
+<footer class="site">Built by <strong>Yousif Moawad Abd-Elsamad</strong> · Senior Production &amp; Quality Control Engineer · <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> · <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> · <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a></footer>
+</div>
+<script type="module" src="/quality-agent/app.js?v=1"></script>
+</body></html>

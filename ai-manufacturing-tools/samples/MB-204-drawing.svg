@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="720" viewBox="0 0 1050 720" font-family="Arial" font-size="13">
+<rect x="10" y="10" width="1030" height="700" fill="none" stroke="#000" stroke-width="2"/>
+<g fill="none" stroke="#000" stroke-width="1.6">
+<path d="M107.6 288 L424.40000000000003 288 A17.6 17.6 0 0 0 442 270.4 L442 107.6 A17.6 17.6 0 0 0 424.40000000000003 90 L107.6 90 A17.6 17.6 0 0 0 90 107.6 L90 270.4 A17.6 17.6 0 0 0 107.6 288 Z"/>
+<circle cx="123" cy="255" r="9.9"/><circle cx="409" cy="255" r="9.9"/><circle cx="123" cy="123" r="9.9"/><circle cx="409" cy="123" r="9.9"/><circle cx="266" cy="189" r="33"/>
+<path d="M244 255 L288 255 A11 11 0 0 0 288 233 L244 233 A11 11 0 0 0 244 255 Z"/>
+</g>
+<g stroke="#000" stroke-width="0.8" fill="none" stroke-dasharray="8 3 2 3">
+<line x1="266" y1="144" x2="266" y2="234"/><line x1="221" y1="189" x2="311" y2="189"/></g>
+<g stroke="#000" stroke-width="0.8">
+<line x1="90" y1="328" x2="442" y2="328"/><text x="254" y="323" stroke="none">160</text>
+<line x1="123" y1="308" x2="409" y2="308"/><text x="254" y="304" stroke="none">130</text>
+<line x1="50" y1="288" x2="50" y2="90"/><text x="20" y="189" stroke="none">90</text>
+<line x1="70" y1="255" x2="70" y2="123"/><text x="52" y="219" stroke="none">60</text>
+</g>
+<g font-size="13">
+<text x="423" y="109">4× Ø9 THRU</text>
+<rect x="423" y="117" width="215" height="20" fill="none" stroke="#000"/>
+<text x="427" y="132">POSITION Ø0.2 (M) | A | B | C</text>
+<text x="302" y="159">Ø30 +0.1/0</text>
+<text x="246" y="285">SLOT 30×10 (R5)</text>
+<text x="456" y="274.4">4× R8</text>
+<rect x="90" y="44" width="110" height="20" fill="none" stroke="#000"/>
+<text x="94" y="59">FLATNESS 0.3</text>
+<text x="220" y="59">DATUM A = face, B = bottom edge, C = left edge</text>
+</g>
+<g font-size="12"><text x="620" y="250">SIDE VIEW</text><rect x="620" y="260" width="211.2" height="13.200000000000001" fill="none" stroke="#000"/><text x="620" y="300">t = 3.0 mm</text></g>
+<g font-size="13">
+<text x="30" y="560">NOTES:</text>
+<text x="30" y="580">1. GENERAL TOLERANCES ISO 2768-mK.  2. DEBURR ALL EDGES 0.2 MAX.</text>
+<text x="30" y="600">3. LASER CUT, NO BENDS.  4. ZINC PLATED 8 µm.  5. DIMS IN mm.</text>
+</g>
+<g font-size="13">
+<rect x="600" y="540" width="430" height="160" fill="none" stroke="#000" stroke-width="1.5"/>
+<line x1="600" y1="572" x2="1030" y2="572" stroke="#000"/><line x1="600" y1="604" x2="1030" y2="604" stroke="#000"/><line x1="600" y1="636" x2="1030" y2="636" stroke="#000"/><line x1="600" y1="668" x2="1030" y2="668" stroke="#000"/><line x1="815" y1="572" x2="815" y2="700" stroke="#000"/>
+<text x="610" y="563" font-weight="bold" font-size="16">MOUNTING BRACKET  —  DWG No. MB-204  REV B</text>
+<text x="610" y="594">MATERIAL: S235JR (EN 10025)</text><text x="825" y="594">THICKNESS: 3.0 mm</text>
+<text x="610" y="626">QUANTITY: 120 PCS</text><text x="825" y="626">SCALE 1:1 (A4)</text>
+<text x="610" y="658">DRAWN: Y. MOAWAD  2026-12-12</text><text x="825" y="658">SHEET 1 OF 1</text>
+<text x="610" y="690">PROCESS: FIBER LASER</text><text x="825" y="690">MASS ≈ 0.31 kg</text>
+</g><g font-size="12"><text x="600" y="345" font-weight="bold">HOLE TABLE (ORIGIN = BOTTOM-LEFT CORNER, DATUMS B/C)</text>
+<rect x="600" y="352" width="430" height="120" fill="none" stroke="#000"/>
+<text x="608" y="372" font-weight="bold">TAG</text><text x="658" y="372" font-weight="bold">SIZE</text><text x="798" y="372" font-weight="bold">X</text><text x="898" y="372" font-weight="bold">Y</text><text x="988" y="372" font-weight="bold">QTY</text><text x="608" y="398">A</text><text x="658" y="398">Ø9 THRU</text><text x="798" y="398">15 / 145</text><text x="898" y="398">15 / 75</text><text x="988" y="398">4</text><text x="608" y="424">B</text><text x="658" y="424">Ø30 +0.1/0</text><text x="798" y="424">80</text><text x="898" y="424">45</text><text x="988" y="424">1</text><text x="608" y="450">C</text><text x="658" y="450">SLOT 30×10 R5</text><text x="798" y="450">80 (CENTER)</text><text x="898" y="450">20</text><text x="988" y="450">1</text>
+<line x1="600" y1="378" x2="1030" y2="378" stroke="#000"/></g></svg>

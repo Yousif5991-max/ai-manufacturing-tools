@@ -1,0 +1,15 @@
+// Realistic sample nonconformances for demo/testing (fictional data).
+export const SAMPLES = [
+ { part: "MB-204 Rev B mounting bracket, S235JR 3 mm", process: "Laser cutting", machine: "Trumpf TruLaser 3030 fiber (3 kW), O2 cutting", source: "Final inspection", qty: "46 of 120 pcs (38%)",
+   ncr: "Excessive dross/burr on the bottom edge of the outer contour and on the 4x Ø9 holes of MB-204 brackets cut on night shift (shift B). Drawing note 2 requires edges deburred to 0.2 mm max. Final inspection measured burr heights up to 0.45 mm on 46 pieces from the 120 pcs batch (order 26-1187). Parts from shift A of the same order were acceptable. Burr is hard, adheres to the bottom edge and would interfere with zinc plating and assembly. Batch is on hold in the NC cage.",
+   meas: "Burr height measured with a dial gauge on 40 parts (CSV attached), spec max 0.20 mm. Shift B operator reported the nozzle was not changed since the previous week; O2 pressure log shows 0.45 bar instead of the 0.6 bar in the technology table for the last 3 sheets. Sheet heat number differs between shift A and B (two different coils from the same supplier).",
+   csv: "/samples/ncr-burr-height.csv", col: "burr_height_mm", lsl: "", nom: "0.10", usl: "0.20" },
+ { part: "PNL-3001 perforated cover panel, AL5052 1.5 mm", process: "CNC punching", machine: "Trumpf TruPunch 3000, tool station 12 (Ø5 round)", source: "Customer complaint", qty: "300 pcs delivered, 18 rejected at customer assembly",
+   ncr: "Customer reports that the 4x Ø6.5 mounting holes of PNL-3001 do not line up with the studs of the enclosure; 18 of 300 panels could not be assembled. Drawing requires true position Ø0.2 relative to datums A|B|C. Our re-check of retained samples shows a systematic X offset of about +0.09 mm with true position up to 0.31 mm. The perforation pattern is within tolerance. The sheet was repositioned once (clamp repositioning, G27) during the program.",
+   meas: "CMM check of 30 retained samples (CSV attached: x_dev, y_dev, true_position). Spec: true position ≤ 0.20 mm. Repositioning occurs after the perforation area. Last machine calibration (axis) 14 months ago. First-article was approved on a sheet without repositioning (smaller blank).",
+   csv: "/samples/ncr-hole-position.csv", col: "true_position_mm", lsl: "", nom: "0", usl: "0.20" },
+ { part: "BRK-2001 angle bracket, SS304 2 mm, 90° bend", process: "Press-brake bending", machine: "Trumpf TruBend 5130, V16 die, R0.8 punch", source: "Internal (in-process)", qty: "35 measured, 9 out of tolerance",
+   ncr: "Bend angle on BRK-2001 varies between 90.3° and 92.0°; drawing requires 90° ±1°. Nine of 35 pieces exceeded 91°. The job was set up with the same program as for DC01 mild steel of the same thickness; no angle measurement system (ACB) was used. Operator corrected the angle twice during the batch.",
+   meas: "Angles measured with a digital protractor (CSV attached). Material certificate shows yield strength 310 MPa (previous coil 265 MPa). Grain direction not marked on the blanks.",
+   csv: "/samples/ncr-bend-angle.csv", col: "bend_angle_deg", lsl: "89", nom: "90", usl: "91" },
+];

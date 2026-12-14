@@ -46,9 +46,9 @@ function runChart(v, lsl, usl, st) {
   const X = i => pl + i * (W - pl - pr) / Math.max(1, v.length - 1), Y = y => pt + (y1 - y) * (H - pt - pb) / (y1 - y0);
   let s = '<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">';
   const hl = (y, c, t) => isFinite(y) ? '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="' + c + '" stroke-dasharray="4 3"/><text x="2" y="' + (Y(y) + 4) + '" font-size="9" fill="' + c + '">' + t + "</text>" : "";
-  s += hl(usl, "#c62828", "USL") + hl(lsl, "#c62828", "LSL") + hl(st.mean, "#5f6673", "mean");
-  s += '<polyline fill="none" stroke="#0F52BA" stroke-width="1.5" points="' + v.map((y, i) => X(i).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + '"/>';
-  s += v.map((y, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="2.4" fill="' + ((isFinite(usl) && y > usl) || (isFinite(lsl) && y < lsl) ? "#c62828" : "#0F52BA") + '"/>').join("");
+  s += hl(usl, "#ff6b7d", "USL") + hl(lsl, "#ff6b7d", "LSL") + hl(st.mean, "#9cb8de", "mean");
+  s += '<polyline fill="none" stroke="#66c8ff" stroke-width="1.5" points="' + v.map((y, i) => X(i).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + '"/>';
+  s += v.map((y, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="2.4" fill="' + ((isFinite(usl) && y > usl) || (isFinite(lsl) && y < lsl) ? "#ff6b7d" : "#66c8ff") + '"/>').join("");
   return s + "</svg>";
 }
 function refreshStats() {
@@ -109,18 +109,18 @@ function fishbone(ish, effect) {
   const cats = ["Man", "Machine", "Method", "Material", "Measurement", "Environment"];
   const W = 1000, H = 440, sy = H / 2, x0 = 30, x1 = 760;
   let s = '<svg class="fishbone" viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="12">';
-  s += '<line x1="' + x0 + '" y1="' + sy + '" x2="' + x1 + '" y2="' + sy + '" stroke="#0F52BA" stroke-width="3"/>';
-  s += '<rect x="' + x1 + '" y="' + (sy - 50) + '" width="' + (W - x1 - 10) + '" height="100" rx="10" fill="#0F52BA"/>';
+  s += '<line x1="' + x0 + '" y1="' + sy + '" x2="' + x1 + '" y2="' + sy + '" stroke="#66c8ff" stroke-width="3"/>';
+  s += '<rect x="' + x1 + '" y="' + (sy - 50) + '" width="' + (W - x1 - 10) + '" height="100" rx="10" fill="#66c8ff"/>';
   const words = String(effect || "Problem").split(/\s+/); const lines = []; let cur = "";
   for (const w of words) { if ((cur + " " + w).length > 30) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); } lines.push(cur);
   lines.slice(0, 5).forEach((l, i) => (s += '<text x="' + (x1 + 12) + '" y="' + (sy - 30 + i * 16 + (5 - Math.min(5, lines.length)) * 8) + '" fill="#fff" font-weight="600">' + esc(l) + "</text>"));
   cats.forEach((c, i) => {
     const top = i < 3, col = i % 3, bx = 150 + col * 220, ex = bx + 110, ey = top ? 40 : H - 40;
-    s += '<line x1="' + bx + '" y1="' + ey + '" x2="' + ex + '" y2="' + sy + '" stroke="#5f6673" stroke-width="2"/>';
-    s += '<text x="' + (bx - 30) + '" y="' + (top ? ey - 12 : ey + 22) + '" font-weight="700" fill="#0F52BA" font-size="13">' + c + "</text>";
+    s += '<line x1="' + bx + '" y1="' + ey + '" x2="' + ex + '" y2="' + sy + '" stroke="#9cb8de" stroke-width="2"/>';
+    s += '<text x="' + (bx - 30) + '" y="' + (top ? ey - 12 : ey + 22) + '" font-weight="700" fill="#66c8ff" font-size="13">' + c + "</text>";
     arr(ish && ish[c]).slice(0, 4).forEach((k, j) => {
       const f = (j + 1) / 5, px = bx + (ex - bx) * f, py = ey + (sy - ey) * f;
-      const color = k.likelihood === "likely" ? "#c62828" : k.likelihood === "possible" ? "#b26a00" : "#8a909b";
+      const color = k.likelihood === "likely" ? "#ff6b7d" : k.likelihood === "possible" ? "#ffbe5c" : "#7e95b8";
       const t = String(k.cause || k).slice(0, 34) + (String(k.cause || k).length > 34 ? "…" : "");
       s += '<line x1="' + (px - 125) + '" y1="' + py + '" x2="' + px + '" y2="' + py + '" stroke="' + color + '" stroke-width="1"/>';
       s += '<text x="' + (px - 125) + '" y="' + (py - 3) + '" fill="' + color + '" font-size="10.5">' + esc(t) + "</text>";

@@ -116,9 +116,9 @@ function markNeeds(x) {
   if (!(x.material || x.material_family || familyFrom(S.fileName))) S.needs.add("mat");
   if (!(+x.thickness_mm > 0 || /\d(?:[.,]\d+)?\s*mm/i.test(S.fileName))) S.needs.add("t");
   if (!(+x.quantity > 0)) S.needs.add("qty");
-  if (S.needs.has("mat")) { $("#pFam").style.outline = "2px solid #c62828"; $("#pMat").style.outline = "2px solid #c62828"; }
-  if (S.needs.has("t")) $("#pT").style.outline = "2px solid #c62828";
-  if (S.needs.has("qty")) $("#pQty").style.outline = "2px solid #c62828";
+  if (S.needs.has("mat")) { $("#pFam").style.outline = "2px solid #ff6b7d"; $("#pMat").style.outline = "2px solid #ff6b7d"; }
+  if (S.needs.has("t")) $("#pT").style.outline = "2px solid #ff6b7d";
+  if (S.needs.has("qty")) $("#pQty").style.outline = "2px solid #ff6b7d";
   if (S.needs.size) banner(B, "Not found in the file: " + [S.needs.has("mat") && "material", S.needs.has("t") && "thickness", S.needs.has("qty") && "quantity"].filter(Boolean).join(", ") + ". Enter them in the highlighted fields; until then the quote uses placeholder values.", "info");
 }
 function fillFields(x) {
@@ -232,13 +232,13 @@ function drawPart() {
   const shift = c => contourPath(c, Y, X);
   const sw = Math.max(p.width, p.height) / 300;
   let s = '<svg viewBox="0 0 ' + W.toFixed(1) + " " + H.toFixed(1) + '" xmlns="http://www.w3.org/2000/svg">';
-  s += '<path d="' + shift(p.outer) + p.holes.map(shift).join("") + '" fill="#eaf0fb" fill-rule="evenodd" stroke="none"/>';
-  s += '<path d="' + shift(p.outer) + '" fill="none" stroke="#0F52BA" stroke-width="' + sw * 1.6 + '"/>';
-  s += p.holes.concat(p.extra).map(h => '<path d="' + shift(h) + '" fill="none" stroke="#c62828" stroke-width="' + sw * 1.3 + '"/>').join("");
-  for (const c of [...p.holes, p.outer]) { const s0 = c.segs[0]; const pt = s0.t === "C" ? [s0.c[0] + s0.r, s0.c[1]] : s0.a; s += '<circle cx="' + X(pt[0]) + '" cy="' + Y(pt[1]) + '" r="' + sw * 2.5 + '" fill="#12805c"/>'; }
+  s += '<path d="' + shift(p.outer) + p.holes.map(shift).join("") + '" fill="rgba(102,200,255,0.14)" fill-rule="evenodd" stroke="none"/>';
+  s += '<path d="' + shift(p.outer) + '" fill="none" stroke="#66c8ff" stroke-width="' + sw * 1.6 + '"/>';
+  s += p.holes.concat(p.extra).map(h => '<path d="' + shift(h) + '" fill="none" stroke="#ff6b7d" stroke-width="' + sw * 1.3 + '"/>').join("");
+  for (const c of [...p.holes, p.outer]) { const s0 = c.segs[0]; const pt = s0.t === "C" ? [s0.c[0] + s0.r, s0.c[1]] : s0.a; s += '<circle cx="' + X(pt[0]) + '" cy="' + Y(pt[1]) + '" r="' + sw * 2.5 + '" fill="#3ee5a0"/>'; }
   const fs = Math.max(p.width, p.height) / 28;
-  s += '<text x="' + X(p.width / 2) + '" y="' + (H - pad * 0.25) + '" font-size="' + fs + '" text-anchor="middle" fill="#5f6673">' + fmt(p.width, 2) + ' mm</text>';
-  s += '<text x="' + (pad * 0.55) + '" y="' + Y(p.height / 2) + '" font-size="' + fs + '" text-anchor="middle" fill="#5f6673" transform="rotate(-90 ' + (pad * 0.55) + " " + Y(p.height / 2) + ')">' + fmt(p.height, 2) + " mm</text>";
+  s += '<text x="' + X(p.width / 2) + '" y="' + (H - pad * 0.25) + '" font-size="' + fs + '" text-anchor="middle" fill="#a6c4e8">' + fmt(p.width, 2) + ' mm</text>';
+  s += '<text x="' + (pad * 0.55) + '" y="' + Y(p.height / 2) + '" font-size="' + fs + '" text-anchor="middle" fill="#a6c4e8" transform="rotate(-90 ' + (pad * 0.55) + " " + Y(p.height / 2) + ')">' + fmt(p.height, 2) + " mm</text>";
   $("#partSvg").innerHTML = s + "</svg>";
 }
 function drawNest() {
@@ -246,12 +246,12 @@ function drawNest() {
   const i = +$("#sheetPick").value || 0, sh = R.N.sheets[i], { w, h } = R.I.sh, p = S.part;
   const Y = y => h - y;
   let s = '<svg viewBox="-20 -20 ' + (w + 40) + " " + (h + 40) + '" xmlns="http://www.w3.org/2000/svg">';
-  s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#f1f4f9" stroke="#5f6673" stroke-width="' + (w / 600) + '"/>';
-  s += '<rect x="' + R.I.margin + '" y="' + R.I.margin + '" width="' + (w - 2 * R.I.margin) + '" height="' + (h - 2 * R.I.margin) + '" fill="none" stroke="#b0b8c6" stroke-dasharray="' + w / 150 + '" stroke-width="' + w / 1200 + '"/>';
+  s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#091428" stroke="rgba(168,205,255,0.45)" stroke-width="' + (w / 600) + '"/>';
+  s += '<rect x="' + R.I.margin + '" y="' + R.I.margin + '" width="' + (w - 2 * R.I.margin) + '" height="' + (h - 2 * R.I.margin) + '" fill="none" stroke="rgba(168,205,255,0.25)" stroke-dasharray="' + w / 150 + '" stroke-width="' + w / 1200 + '"/>';
   let d = "";
   for (const pl of sh.placements) for (const c of placedContours(p, pl)) d += contourPath(c, Y);
-  s += '<path d="' + d + '" fill="#cfe0f7" fill-rule="evenodd" stroke="#0F52BA" stroke-width="' + (w / 900) + '"/>';
-  s += '<text x="' + w / 2 + '" y="' + (h + 16) + '" font-size="' + w / 60 + '" text-anchor="middle" fill="#5f6673">' + w + " × " + h + " mm · " + sh.placements.length + " parts · utilisation " + fmt(sh.utilisation * 100, 1) + " %</text>";
+  s += '<path d="' + d + '" fill="rgba(102,200,255,0.22)" fill-rule="evenodd" stroke="#66c8ff" stroke-width="' + (w / 900) + '"/>';
+  s += '<text x="' + w / 2 + '" y="' + (h + 16) + '" font-size="' + w / 60 + '" text-anchor="middle" fill="#a6c4e8">' + w + " × " + h + " mm · " + sh.placements.length + " parts · utilisation " + fmt(sh.utilisation * 100, 1) + " %</text>";
   $("#nestSvg").innerHTML = s + "</svg>";
   $("#nestInfo").textContent = R.N.placed + " parts on " + R.N.sheets.length + " sheet(s) · overall utilisation " + fmt(R.N.utilisation * 100, 1) + " % · scrap " + fmt(100 - R.N.utilisation * 100, 1) + " %";
 }

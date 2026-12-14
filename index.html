@@ -337,12 +337,13 @@
     transform: translateY(-1px);
   }
 
-  /* Split Two-Portal Side-by-Side Layout (~1/3 viewport height, Portrait + Landscape) */
+  /* Split Two-Portal Side-by-Side Layout (Expressive Midnight Liquid Glass) */
   .portal-split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     align-items: stretch;
+    flex: 1 1 auto;
     width: 100%;
     max-width: 980px;
     margin: 0 auto;
@@ -353,18 +354,18 @@
     flex-direction: column;
     justify-content: space-between;
     text-align: left;
-    padding: 18px 20px;
-    border-radius: 22px;
-    min-height: clamp(210px, 33dvh, 285px);
-    border: 1px solid var(--line);
+    padding: 20px 22px 22px;
+    border-radius: 24px;
+    min-height: clamp(340px, 48dvh, 470px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     background: var(--surface);
-    backdrop-filter: blur(28px) saturate(195%);
-    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
     box-shadow: var(--glass-shadow);
     color: var(--text);
     cursor: pointer;
     overflow: hidden;
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease, box-shadow 0.3s ease, background 0.28s ease;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease, box-shadow 0.32s ease, background 0.28s ease;
     width: 100%;
     font-family: inherit;
   }
@@ -372,28 +373,42 @@
     content: "";
     position: absolute;
     inset: 0;
-    opacity: 0;
+    opacity: 0.72;
     transition: opacity 0.35s ease;
     pointer-events: none;
   }
+  .portal-btn::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 36%, rgba(255, 255, 255, 0.0) 68%, rgba(186, 224, 255, 0.14) 100%);
+    pointer-events: none;
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+  }
   .portal-btn.certs::before {
-    background: radial-gradient(520px circle at 20% 15%, rgba(165, 180, 252, 0.18), rgba(99, 102, 241, 0.08) 45%, transparent 72%);
+    background:
+      radial-gradient(420px circle at 24% 18%, rgba(165, 180, 252, 0.26), rgba(99, 102, 241, 0.10) 48%, transparent 76%),
+      radial-gradient(320px circle at 85% 88%, rgba(251, 191, 36, 0.12), transparent 68%);
   }
   .portal-btn.tools::before {
-    background: radial-gradient(520px circle at 80% 15%, rgba(125, 211, 252, 0.18), rgba(59, 130, 246, 0.08) 45%, transparent 72%);
+    background:
+      radial-gradient(420px circle at 76% 18%, rgba(56, 189, 248, 0.28), rgba(59, 130, 246, 0.11) 48%, transparent 76%),
+      radial-gradient(320px circle at 18% 88%, rgba(52, 211, 153, 0.13), transparent 68%);
   }
   .portal-btn:hover {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
     background: var(--surface-hover);
   }
-  .portal-btn:hover::before { opacity: 1; }
+  .portal-btn:hover::before, .portal-btn:hover::after { opacity: 1; }
   .portal-btn.certs:hover {
-    border-color: rgba(165, 180, 252, 0.48);
-    box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.85), 0 0 42px -10px rgba(129, 140, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-color: rgba(165, 180, 252, 0.58);
+    box-shadow: 0 30px 70px -16px rgba(0, 0, 0, 0.85), 0 0 48px -8px rgba(129, 140, 248, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
   }
   .portal-btn.tools:hover {
-    border-color: rgba(125, 211, 252, 0.52);
-    box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.85), 0 0 42px -10px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-color: rgba(125, 211, 252, 0.62);
+    box-shadow: 0 30px 70px -16px rgba(0, 0, 0, 0.85), 0 0 48px -8px rgba(56, 189, 248, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
   }
 
   .portal-top {
@@ -417,29 +432,32 @@
     backdrop-filter: blur(8px);
   }
   .portal-btn.certs .portal-tag {
-    background: rgba(165, 180, 252, 0.14);
-    border: 1px solid rgba(165, 180, 252, 0.34);
-    color: #e0e7ff;
+    background: rgba(165, 180, 252, 0.18);
+    border: 1px solid rgba(165, 180, 252, 0.44);
+    color: #eef2ff;
   }
   .portal-btn.tools .portal-tag {
-    background: rgba(125, 211, 252, 0.14);
-    border: 1px solid rgba(125, 211, 252, 0.34);
+    background: rgba(125, 211, 252, 0.18);
+    border: 1px solid rgba(125, 211, 252, 0.44);
     color: #e0f2fe;
   }
   .portal-count {
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--muted);
+    font-weight: 600;
+    color: var(--soft);
   }
 
+  /* Expressive Visual Stage */
   .portal-visual {
     position: relative;
     z-index: 2;
-    margin: 10px 0;
-    height: 86px;
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    background: rgba(9, 15, 29, 0.44);
+    margin: 14px 0 16px;
+    height: 172px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(160deg, rgba(10, 18, 36, 0.76) 0%, rgba(16, 28, 54, 0.56) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -18px 34px rgba(5, 10, 24, 0.55);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -450,6 +468,161 @@
     height: 100%;
     display: block;
   }
+  .stage-caption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(8, 14, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Certifications Real-Badge Showcase Stage */
+  .certs-stage {
+    background:
+      radial-gradient(140px circle at 50% 42%, rgba(251, 191, 36, 0.24), rgba(129, 140, 248, 0.14) 55%, transparent 78%),
+      linear-gradient(160deg, rgba(11, 18, 38, 0.82) 0%, rgba(22, 32, 62, 0.62) 100%);
+  }
+  .certs-orbit {
+    position: absolute;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    border: 1px dashed rgba(252, 211, 77, 0.34);
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbitSpin 26s linear infinite;
+    pointer-events: none;
+  }
+  .certs-orbit-inner {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 1px solid rgba(165, 180, 252, 0.36);
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 28px rgba(129, 140, 248, 0.28);
+    pointer-events: none;
+  }
+  .badge-cluster {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 22px;
+  }
+  .badge-tile {
+    position: absolute;
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .badge-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 9px;
+    display: block;
+  }
+  .badge-tile.hero-badge {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    padding: 6px;
+    border-radius: 18px;
+    border-color: rgba(252, 211, 77, 0.56);
+    background: linear-gradient(145deg, rgba(254, 243, 199, 0.26), rgba(15, 23, 42, 0.56));
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.82), 0 0 26px rgba(251, 191, 36, 0.30), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+    animation: badgeFloat 4.6s ease-in-out infinite;
+    z-index: 4;
+  }
+  .hero-check {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #059669);
+    border: 2px solid #0d162a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.55);
+  }
+  .badge-tile.sat-1 { width: 44px; height: 44px; left: 13%; top: 14%; transform: rotate(-8deg); animation: badgeFloat 5.2s ease-in-out -1.2s infinite; }
+  .badge-tile.sat-2 { width: 44px; height: 44px; right: 13%; top: 14%; transform: rotate(8deg); animation: badgeFloat 5.5s ease-in-out -2.4s infinite; }
+  .badge-tile.sat-3 { width: 40px; height: 40px; left: 17%; bottom: 32px; transform: rotate(6deg); animation: badgeFloat 5.8s ease-in-out -0.6s infinite; }
+  .badge-tile.sat-4 { width: 40px; height: 40px; right: 17%; bottom: 32px; transform: rotate(-6deg); animation: badgeFloat 5.0s ease-in-out -3.1s infinite; }
+  .portal-btn.certs:hover .badge-tile.sat-1 { transform: translate(-4px, -4px) rotate(-12deg) scale(1.06); }
+  .portal-btn.certs:hover .badge-tile.sat-2 { transform: translate(4px, -4px) rotate(12deg) scale(1.06); }
+  .portal-btn.certs:hover .badge-tile.sat-3 { transform: translate(-4px, 2px) rotate(10deg) scale(1.06); }
+  .portal-btn.certs:hover .badge-tile.sat-4 { transform: translate(4px, 2px) rotate(-10deg) scale(1.06); }
+
+  /* AI Tools Holographic Stage */
+  .tools-stage {
+    background:
+      radial-gradient(155px circle at 50% 42%, rgba(56, 189, 248, 0.24), rgba(59, 130, 246, 0.12) 55%, transparent 78%),
+      linear-gradient(160deg, rgba(9, 18, 38, 0.84) 0%, rgba(14, 30, 58, 0.62) 100%);
+  }
+  .scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0), rgba(125, 211, 252, 0.26) 50%, rgba(56, 189, 248, 0));
+    border-bottom: 1px solid rgba(125, 211, 252, 0.55);
+    animation: scanSweep 3.8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes orbitSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  @keyframes badgeFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+  @keyframes scanSweep {
+    0%, 100% { top: -20px; opacity: 0.2; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    50% { top: 122px; opacity: 0.95; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .certs-orbit, .badge-tile, .scan-beam { animation: none !important; }
+  }
 
   .portal-body {
     position: relative;
@@ -459,32 +632,32 @@
     flex: 1;
   }
   .portal-body h2 {
-    margin: 0 0 4px;
-    font-size: clamp(1.18rem, 2vw, 1.5rem);
-    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    font-size: clamp(1.25rem, 2.2vw, 1.62rem);
+    letter-spacing: -0.025em;
     color: #fff;
   }
   .portal-body p {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
     color: var(--soft);
-    font-size: 0.82rem;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 0.88rem;
+    line-height: 1.48;
   }
   .portal-chips {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 16px;
   }
   .chip {
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     font-family: var(--font-mono);
-    color: var(--soft);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 4px 10px;
-    border-radius: 8px;
+    color: #e6f0ff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
   .portal-cta {
     margin-top: auto;
@@ -492,27 +665,27 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    padding: 10px 16px;
-    border-radius: 12px;
+    padding: 11px 16px;
+    border-radius: 13px;
     transition: transform 0.2s, filter 0.2s;
   }
   .portal-btn.certs .portal-cta {
-    background: linear-gradient(135deg, rgba(165, 180, 252, 0.28), rgba(99, 102, 241, 0.22));
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    color: #fff;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 10px 26px -8px rgba(79, 70, 229, 0.45);
-  }
-  .portal-btn.tools .portal-cta {
-    background: linear-gradient(135deg, rgba(125, 211, 252, 0.28), rgba(56, 189, 248, 0.20));
+    background: linear-gradient(135deg, rgba(165, 180, 252, 0.32), rgba(99, 102, 241, 0.24));
     border: 1px solid rgba(255, 255, 255, 0.36);
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     color: #fff;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.44), 0 10px 26px -8px rgba(14, 165, 233, 0.45);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.44), 0 10px 26px -8px rgba(79, 70, 229, 0.48);
+  }
+  .portal-btn.tools .portal-cta {
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.32), rgba(56, 189, 248, 0.22));
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.46), 0 10px 26px -8px rgba(14, 165, 233, 0.48);
   }
   .portal-btn:hover .portal-cta { transform: translateX(3px); }
 
@@ -594,12 +767,25 @@
     border-color: rgba(56, 189, 248, 0.42);
   }
   .tool-preview {
-    height: 126px;
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    background: rgba(5, 8, 16, 0.72);
+    position: relative;
+    height: 148px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(155deg, rgba(14, 24, 48, 0.92), rgba(7, 13, 26, 0.95));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 26px -12px rgba(0, 0, 0, 0.75);
     margin-bottom: 16px;
     overflow: hidden;
+  }
+  .tool-actions-row {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tool-launch.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(125, 211, 252, 0.36);
+    color: #e0f2fe;
   }
   .tool-preview svg {
     width: 100%;
@@ -735,6 +921,84 @@
   }
   .cert-meta a:hover { text-decoration: underline; }
 
+  .provider-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .provider-group {
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    box-shadow: var(--glass-shadow);
+    padding: 18px 20px;
+  }
+  .provider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .provider-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .provider-name {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #fff;
+  }
+  .provider-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(165, 180, 252, 0.14);
+    border: 1px solid rgba(165, 180, 252, 0.34);
+    color: #e0e7ff;
+  }
+  .provider-verify {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.38);
+    background: rgba(125, 211, 252, 0.12);
+    color: #e0f2fe;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .provider-verify:hover {
+    background: rgba(125, 211, 252, 0.22);
+    border-color: rgba(125, 211, 252, 0.65);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .provider-group .cert-grid {
+    gap: 12px;
+  }
+  .provider-group .cert-card {
+    background: rgba(10, 18, 36, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
   .info-box {
     margin-top: 22px;
     padding: 18px 20px;
@@ -748,12 +1012,49 @@
   .info-box strong { color: #fff; }
 
   footer.site-footer {
-    margin-top: 28px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
+    width: 100%;
+    max-width: 980px;
+    margin: auto auto 0;
+    padding: 18px 4px 10px;
+    border-top: 1px solid rgba(186, 208, 240, 0.24);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
     text-align: center;
     color: var(--muted);
     font-size: 0.82rem;
+  }
+  .footer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .footer-brand {
+    font-size: 0.86rem;
+    color: var(--soft);
+    font-weight: 600;
+  }
+  .footer-brand strong { color: #fff; }
+  .footer-note {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+    text-align: left;
+    width: 100%;
+  }
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
   }
   footer.site-footer a {
     color: var(--soft);
@@ -783,35 +1084,43 @@
     .portal-split {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      min-height: 0;
+      flex: 1 1 auto;
     }
     .portal-btn {
-      padding: 12px 10px;
-      border-radius: 18px;
-      min-height: clamp(195px, 32dvh, 250px);
+      padding: 13px 11px 14px;
+      border-radius: 20px;
+      min-height: clamp(325px, 46dvh, 430px);
     }
-    .portal-tag { font-size: 0.56rem; padding: 3px 6px; letter-spacing: 0.04em; }
-    .portal-count { font-size: 0.62rem; }
-    .portal-visual { height: 68px; margin: 8px 0; border-radius: 11px; }
-    .portal-body h2 { font-size: 1.02rem; margin-bottom: 4px; }
+    .portal-tag { font-size: 0.58rem; padding: 3px 7px; letter-spacing: 0.04em; }
+    .portal-count { font-size: 0.64rem; }
+    .portal-visual { height: 144px; margin: 10px 0 12px; border-radius: 14px; }
+    .stage-caption { left: 5px; right: 5px; bottom: 5px; font-size: 0.46rem; letter-spacing: 0.02em; padding: 3px 4px; }
+    .certs-orbit { width: 112px; height: 112px; }
+    .certs-orbit-inner { width: 78px; height: 78px; }
+    .badge-tile.hero-badge { width: 58px; height: 58px; padding: 5px; border-radius: 15px; }
+    .hero-check { width: 18px; height: 18px; right: -5px; bottom: -5px; }
+    .badge-tile.sat-1 { width: 34px; height: 34px; left: 7%; top: 10%; padding: 4px; border-radius: 10px; }
+    .badge-tile.sat-2 { width: 34px; height: 34px; right: 7%; top: 10%; padding: 4px; border-radius: 10px; }
+    .badge-tile.sat-3 { width: 32px; height: 32px; left: 10%; bottom: 28px; padding: 4px; border-radius: 10px; }
+    .badge-tile.sat-4 { width: 32px; height: 32px; right: 10%; bottom: 28px; padding: 4px; border-radius: 10px; }
+    .portal-body h2 { font-size: 1.08rem; margin-bottom: 5px; }
     .portal-body p {
-      font-size: 0.72rem;
-      line-height: 1.35;
+      font-size: 0.75rem;
+      line-height: 1.38;
       margin-bottom: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
     .portal-chips { gap: 4px; margin-bottom: 12px; }
-    .chip { font-size: 0.62rem; padding: 3px 6px; border-radius: 6px; }
+    .chip { font-size: 0.6rem; padding: 3px 6px; }
     .portal-cta {
       width: 100%;
-      font-size: 0.76rem;
-      padding: 9px 8px;
-      border-radius: 10px;
+      font-size: 0.78rem;
+      padding: 10px 8px;
+      border-radius: 11px;
     }
-    footer.site-footer { margin-top: 16px; padding-top: 10px; font-size: 0.72rem; }
+    footer.site-footer { margin-top: auto; padding: 16px 2px 6px; gap: 8px; font-size: 0.74rem; }
+    .footer-brand { font-size: 0.78rem; }
+    .footer-note { font-size: 0.72rem; }
+    .footer-links { gap: 10px; font-size: 0.68rem; }
   }
 
   /* Landscape Mobile / Compact Short Screens */
@@ -898,49 +1207,32 @@
           <span class="portal-count">10 BADGES</span>
         </div>
 
-        <div class="portal-visual" aria-hidden="true">
-          <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="certGrad" x1="0" y1="0" x2="420" y2="190" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f59e0b" stop-opacity="0.35"/>
-                <stop offset="1" stop-color="#818cf8" stop-opacity="0.2"/>
-              </linearGradient>
-            </defs>
-            <g stroke="rgba(148,163,184,0.14)" stroke-width="1">
-              <line x1="0" y1="48" x2="420" y2="48"/>
-              <line x1="0" y1="95" x2="420" y2="95"/>
-              <line x1="0" y1="142" x2="420" y2="142"/>
-              <line x1="105" y1="0" x2="105" y2="190"/>
-              <line x1="210" y1="0" x2="210" y2="190"/>
-              <line x1="315" y1="0" x2="315" y2="190"/>
-            </g>
-            <!-- Concentric HUD Calibration Rings -->
-            <circle cx="210" cy="95" r="66" stroke="rgba(245,158,11,0.28)" stroke-width="1.2" stroke-dasharray="5 5"/>
-            <circle cx="210" cy="95" r="46" stroke="url(#certGrad)" stroke-width="2"/>
-            <circle cx="210" cy="95" r="28" fill="rgba(245,158,11,0.12)" stroke="#fbbf24" stroke-width="1.6"/>
-            <!-- Ribbon / Shield Emblem -->
-            <path d="M210 75 L224 83 V98 C224 107 217 113 210 116 C203 113 196 107 196 98 V83 L210 75Z" fill="rgba(251,191,36,0.2)" stroke="#fcd34d" stroke-width="1.8"/>
-            <path d="M204 95 L208.5 99.5 L217 90" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Node Pills -->
-            <rect x="28" y="34" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(245,158,11,0.4)"/>
-            <text x="40" y="50" fill="#fde68a" font-size="10" font-family="monospace">IASSC ICGB</text>
-            <rect x="296" y="34" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(129,140,248,0.45)"/>
-            <text x="312" y="50" fill="#c7d2fe" font-size="10" font-family="monospace">GOOGLE AI</text>
-            <rect x="28" y="132" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(52,211,153,0.4)"/>
-            <text x="44" y="148" fill="#a7f3d0" font-size="10" font-family="monospace">NVIDIA</text>
-            <rect x="296" y="132" width="96" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(244,114,182,0.4)"/>
-            <text x="308" y="148" fill="#fbcfe8" font-size="10" font-family="monospace">ANTHROPIC</text>
-          </svg>
+        <div class="portal-visual certs-stage" aria-hidden="true">
+          <div class="certs-orbit"></div>
+          <div class="certs-orbit-inner"></div>
+          <div class="badge-cluster">
+            <div class="badge-tile sat-1"><img src="/assets/badges/google-developer-program.png" alt=""></div>
+            <div class="badge-tile sat-2"><img src="/assets/badges/google-cloud-nvidia-community.png" alt=""></div>
+            <div class="badge-tile hero-badge">
+              <img src="/assets/badges/iassc-green-belt.png" alt="">
+              <span class="hero-check">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <div class="badge-tile sat-3"><img src="/assets/badges/gemini-agent-ready.png" alt=""></div>
+            <div class="badge-tile sat-4"><img src="/assets/badges/claude-ai-capabilities.png" alt=""></div>
+          </div>
+          <span class="stage-caption">IASSC · Google · NVIDIA · Anthropic</span>
         </div>
 
         <div class="portal-body">
           <h2>Certifications</h2>
-          <p>IASSC Certified Green Belt, Google Developer Program, NVIDIA Community, and Anthropic Claude Academy credentials with verification links.</p>
+          <p>Verified Lean Six Sigma Green Belt alongside Google, NVIDIA &amp; Anthropic AI credentials.</p>
           <div class="portal-chips">
-            <span class="chip">Lean Six Sigma</span>
-            <span class="chip">Google (5)</span>
-            <span class="chip">NVIDIA (1)</span>
-            <span class="chip">Anthropic (3)</span>
+            <span class="chip">IASSC Green Belt</span>
+            <span class="chip">Google · 5</span>
+            <span class="chip">NVIDIA</span>
+            <span class="chip">Anthropic · 3</span>
           </div>
           <span class="portal-cta">Open Certifications →</span>
         </div>
@@ -950,47 +1242,65 @@
       <button type="button" class="portal-btn tools" id="openTools" aria-label="Open AI Tools full page">
         <div class="portal-top">
           <span class="portal-tag">Live AI</span>
-          <span class="portal-count">04 TOOLS</span>
+          <span class="portal-count">05 TOOLS</span>
         </div>
 
-        <div class="portal-visual" aria-hidden="true">
-          <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
-              <line x1="0" y1="38" x2="420" y2="38"/>
-              <line x1="0" y1="76" x2="420" y2="76"/>
-              <line x1="0" y1="114" x2="420" y2="114"/>
-              <line x1="0" y1="152" x2="420" y2="152"/>
-              <line x1="70" y1="0" x2="70" y2="190"/>
-              <line x1="140" y1="0" x2="140" y2="190"/>
-              <line x1="210" y1="0" x2="210" y2="190"/>
-              <line x1="280" y1="0" x2="280" y2="190"/>
-              <line x1="350" y1="0" x2="350" y2="190"/>
+        <div class="portal-visual tools-stage" aria-hidden="true">
+          <div class="scan-beam"></div>
+          <svg viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cadFill" x1="24" y1="24" x2="156" y2="140" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" stop-opacity="0.32"/>
+                <stop offset="1" stop-color="#818cf8" stop-opacity="0.14"/>
+              </linearGradient>
+              <linearGradient id="spcLine" x1="176" y1="78" x2="292" y2="42" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+              <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g stroke="rgba(125,211,252,0.12)" stroke-width="1">
+              <line x1="0" y1="42" x2="320" y2="42"/>
+              <line x1="0" y1="84" x2="320" y2="84"/>
+              <line x1="0" y1="126" x2="320" y2="126"/>
+              <line x1="64" y1="0" x2="64" y2="176"/>
+              <line x1="128" y1="0" x2="128" y2="176"/>
+              <line x1="192" y1="0" x2="192" y2="176"/>
+              <line x1="256" y1="0" x2="256" y2="176"/>
             </g>
-            <!-- Wireframe Bracket / CAD Nesting Blueprint -->
-            <rect x="44" y="34" width="150" height="118" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.6"/>
-            <path d="M62 56 H134 V86 H174 V134 H62 Z" fill="rgba(56,189,248,0.14)" stroke="#7dd3fc" stroke-width="1.5"/>
-            <circle cx="88" cy="108" r="11" stroke="#34d399" stroke-width="1.6"/>
-            <circle cx="146" cy="112" r="7" stroke="#34d399" stroke-width="1.6"/>
-            <text x="52" y="146" fill="#7dd3fc" font-size="9" font-family="monospace">DXF · NEST 88.4%</text>
-            <!-- Telemetry SPC / CNC Waveform -->
-            <rect x="220" y="34" width="156" height="54" rx="8" fill="rgba(15,23,42,0.85)" stroke="rgba(52,211,153,0.4)"/>
-            <polyline points="232,68 254,60 276,65 298,48 320,56 342,44 364,52" stroke="#34d399" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <line x1="230" y1="44" x2="366" y2="44" stroke="rgba(245,158,11,0.5)" stroke-dasharray="3 3"/>
-            <text x="232" y="81" fill="#a7f3d0" font-size="9" font-family="monospace">SPC · Cpk 1.64 PASS</text>
-            <!-- CNC Status Bar -->
-            <rect x="220" y="98" width="156" height="54" rx="8" fill="rgba(15,23,42,0.85)" stroke="rgba(56,189,248,0.35)"/>
-            <rect x="232" y="112" width="94" height="8" rx="4" fill="#38bdf8"/>
-            <rect x="232" y="126" width="66" height="8" rx="4" fill="#818cf8"/>
-            <text x="336" y="120" fill="#bae6fd" font-size="9" font-family="monospace">OEE</text>
-            <text x="334" y="135" fill="#fff" font-size="11" font-family="monospace" font-weight="bold">91%</text>
+            <rect x="16" y="16" width="142" height="142" rx="14" fill="rgba(10,20,42,0.72)" stroke="rgba(125,211,252,0.42)" stroke-width="1.4"/>
+            <path d="M34 42 H102 V72 H140 V120 H34 Z" fill="url(#cadFill)" stroke="#7dd3fc" stroke-width="2.2" filter="url(#neonGlow)"/>
+            <circle cx="62" cy="94" r="12" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="2"/>
+            <circle cx="62" cy="94" r="3" fill="#6ee7b7"/>
+            <circle cx="114" cy="98" r="8" fill="rgba(52,211,153,0.15)" stroke="#34d399" stroke-width="2"/>
+            <rect x="26" y="130" width="122" height="18" rx="6" fill="rgba(56,189,248,0.16)" stroke="rgba(125,211,252,0.34)"/>
+            <text x="34" y="142" fill="#e0f2fe" font-size="10.5" font-family="monospace" font-weight="bold">NEST 88.4% · DXF</text>
+
+            <rect x="170" y="16" width="134" height="68" rx="14" fill="rgba(10,20,42,0.78)" stroke="rgba(52,211,153,0.44)" stroke-width="1.4"/>
+            <line x1="180" y1="34" x2="294" y2="34" stroke="rgba(251,191,36,0.55)" stroke-dasharray="3 3"/>
+            <polyline points="182,62 200,52 218,57 236,38 254,48 272,36 290,44" stroke="url(#spcLine)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
+            <circle cx="290" cy="44" r="4.2" fill="#6ee7b7" filter="url(#neonGlow)"/>
+            <text x="180" y="75" fill="#a7f3d0" font-size="10.5" font-family="monospace" font-weight="bold">SPC · Cpk 1.64</text>
+
+            <rect x="170" y="94" width="134" height="64" rx="14" fill="rgba(10,20,42,0.78)" stroke="rgba(165,180,252,0.42)" stroke-width="1.4"/>
+            <circle cx="204" cy="126" r="20" stroke="rgba(148,163,184,0.22)" stroke-width="5"/>
+            <path d="M204 106 A20 20 0 1 1 186 135" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" filter="url(#neonGlow)"/>
+            <text x="193" y="130" fill="#fff" font-size="11.5" font-family="monospace" font-weight="bold">91%</text>
+            <text x="234" y="118" fill="#bae6fd" font-size="10" font-family="monospace" font-weight="bold">OEE LIVE</text>
+            <rect x="234" y="125" width="58" height="16" rx="8" fill="rgba(129,140,248,0.24)" stroke="rgba(165,180,252,0.5)"/>
+            <text x="242" y="136" fill="#e0e7ff" font-size="9" font-family="monospace" font-weight="bold">AI ON</text>
           </svg>
+          <span class="stage-caption">CAM · 8D/CAPA · CNC · SPC</span>
         </div>
 
         <div class="portal-body">
           <h2>AI Tools</h2>
-          <p>Launch production-ready tools for drawing-to-quote CAM, 8D/CAPA quality analysis, CNC fault tracking, and real-time thickness SPC.</p>
+          <p>Serverless AI for drawing-to-quote CAM, 8D/CAPA quality, CNC fault tracking &amp; thickness SPC.</p>
           <div class="portal-chips">
-            <span class="chip">Drawing-to-Prod</span>
+            <span class="chip">CAM Quote</span>
             <span class="chip">8D / CAPA</span>
             <span class="chip">CNC Faults</span>
             <span class="chip">Sheet SPC</span>
@@ -1007,7 +1317,7 @@
       <div>
         <span class="hub-kicker" style="color:var(--amber)">Verified Credentials</span>
         <h2>Certifications (10)</h2>
-        <p>Quality management, AI engineering, cloud, and agentic workflow credentials.</p>
+        <p>Grouped by provider with a single verification link per company, led by Lean Six Sigma.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="nav-pill" data-goto="hub">← Back to Hub</button>
@@ -1017,103 +1327,138 @@
 
     <div class="filter-bar" id="certFilters" role="tablist" aria-label="Filter certifications by provider">
       <button type="button" class="filter-btn active" data-org="all">All (10)</button>
-      <button type="button" class="filter-btn" data-org="iassc">Lean Six Sigma (1)</button>
-      <button type="button" class="filter-btn" data-org="google">Google (5)</button>
-      <button type="button" class="filter-btn" data-org="nvidia">NVIDIA (1)</button>
+      <button type="button" class="filter-btn" data-org="lss">Lean Six Sigma (1)</button>
       <button type="button" class="filter-btn" data-org="anthropic">Anthropic (3)</button>
+      <button type="button" class="filter-btn" data-org="nvidia">NVIDIA (1)</button>
+      <button type="button" class="filter-btn" data-org="google">Google (5)</button>
     </div>
 
-    <!-- Featured Green Belt -->
-    <div class="cert-featured" data-org-item="iassc">
+    <!-- TOP FEATURED: LEAN SIX SIGMA (IASSC) -->
+    <div class="cert-featured" data-org-item="lss">
       <img src="/assets/badges/iassc-green-belt.png" alt="IASSC Certified Green Belt seal">
-      <div>
-        <div class="cert-org">Featured · Lean Six Sigma</div>
+      <div style="flex:1;min-width:0">
+        <div class="cert-org" style="color:var(--amber)">Featured · Lean Six Sigma · IASSC</div>
         <div class="cert-title" style="font-size:1.18rem">IASSC Certified Green Belt (ICGB)</div>
-        <div class="cert-meta">International Association for Six Sigma Certification · <a href="https://iassc.org/contact/verify-a-certificate/" target="_blank" rel="noopener">Verify on IASSC ↗</a></div>
+        <div class="cert-meta" style="margin-top:6px">International Association for Six Sigma Certification · ID: ICGB-2026-04817 · Feb 2026</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="provider-verify" href="/lean-certificate" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7">View Certificate →</a>
+        <a class="provider-verify" href="https://iassc.org/contact/verify-a-certificate/" target="_blank" rel="noopener">Verify on IASSC ↗</a>
       </div>
     </div>
 
-    <div class="cert-grid" id="certGrid">
-      <article class="cert-card" data-org-item="google">
-        <img src="/assets/badges/google-developer-program.png" alt="Google Developer Program badge">
-        <div>
-          <div class="cert-org">Google</div>
-          <div class="cert-title">Google Developer Program Premium Tier</div>
-          <div class="cert-meta">Oct 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify ↗</a></div>
+    <!-- GROUPED BY PROVIDER COMPANY (1 VERIFICATION LINK PER GROUP) -->
+    <div class="provider-groups" id="certGrid">
+      <!-- ANTHROPIC (3) -->
+      <div class="provider-group" data-org-item="anthropic">
+        <div class="provider-head">
+          <div class="provider-title-wrap">
+            <h3 class="provider-name">Anthropic</h3>
+            <span class="provider-count">3 Badges</span>
+          </div>
+          <a class="provider-verify" href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify on Claude Academy ↗</a>
         </div>
-      </article>
+        <div class="cert-grid">
+          <article class="cert-card">
+            <img src="/assets/badges/claude-human-agent-teams.png" alt="Building effective human-agent teams badge">
+            <div>
+              <div class="cert-org">Anthropic</div>
+              <div class="cert-title">Building effective human-agent teams (beta)</div>
+              <div class="cert-meta">Dec 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/claude-ai-fluency.png" alt="AI Fluency badge">
+            <div>
+              <div class="cert-org">Anthropic</div>
+              <div class="cert-title">AI Fluency: Framework and foundations</div>
+              <div class="cert-meta">Dec 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/claude-ai-capabilities.png" alt="AI capabilities and limitations badge">
+            <div>
+              <div class="cert-org">Anthropic</div>
+              <div class="cert-title">AI capabilities and limitations</div>
+              <div class="cert-meta">Dec 2026</div>
+            </div>
+          </article>
+        </div>
+      </div>
 
-      <article class="cert-card" data-org-item="google">
-        <img src="/assets/badges/google-skills.png" alt="Google Skills badge">
-        <div>
-          <div class="cert-org">Google</div>
-          <div class="cert-title">Google Skills</div>
-          <div class="cert-meta">Dec 2026</div>
+      <!-- NVIDIA (1) -->
+      <div class="provider-group" data-org-item="nvidia">
+        <div class="provider-head">
+          <div class="provider-title-wrap">
+            <h3 class="provider-name">NVIDIA</h3>
+            <span class="provider-count">1 Badge</span>
+          </div>
+          <a class="provider-verify" href="https://g.dev/youz" target="_blank" rel="noopener">Verify Community Badge ↗</a>
         </div>
-      </article>
+        <div class="cert-grid">
+          <article class="cert-card">
+            <img src="/assets/badges/google-cloud-nvidia-community.png" alt="Google Cloud and NVIDIA Community Member badge">
+            <div>
+              <div class="cert-org">NVIDIA · Google Cloud</div>
+              <div class="cert-title">Google Cloud &amp; NVIDIA Community Member</div>
+              <div class="cert-meta">Nov 2026</div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <!-- GOOGLE (5) -->
+      <div class="provider-group" data-org-item="google">
+        <div class="provider-head">
+          <div class="provider-title-wrap">
+            <h3 class="provider-name">Google</h3>
+            <span class="provider-count">5 Badges</span>
+          </div>
+          <a class="provider-verify" href="https://g.dev/youz" target="_blank" rel="noopener">Verify Google Credentials ↗</a>
+        </div>
+        <div class="cert-grid">
+          <article class="cert-card">
+            <img src="/assets/badges/google-developer-program.png" alt="Google Developer Program badge">
+            <div>
+              <div class="cert-org">Google</div>
+              <div class="cert-title">Google Developer Program Premium Tier</div>
+              <div class="cert-meta">Oct 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/google-skills.png" alt="Google Skills badge">
+            <div>
+              <div class="cert-org">Google</div>
+              <div class="cert-title">Google Skills</div>
+              <div class="cert-meta">Dec 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/gemini-agent-ready.png" alt="Gemini Agent Ready badge">
+            <div>
+              <div class="cert-org">Google</div>
+              <div class="cert-title">Gemini Agent Ready</div>
+              <div class="cert-meta">Nov 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/gear-scaling-agents.png" alt="GEAR Scaling Agents Across the Enterprise badge">
+            <div>
+              <div class="cert-org">Google</div>
+              <div class="cert-title">GEAR Scaling Agents Across the Enterprise</div>
+              <div class="cert-meta">Dec 2026</div>
+            </div>
+          </article>
+          <article class="cert-card">
+            <img src="/assets/badges/kaggle-code-uploader.png" alt="Kaggle Code Uploader badge">
+            <div>
+              <div class="cert-org">Google · Kaggle</div>
+              <div class="cert-title">Kaggle Code Uploader Badge</div>
+              <div class="cert-meta">Kaggle</div>
+            </div>
+          </article>
+        </div>
+      </div>
 
-      <article class="cert-card" data-org-item="google">
-        <img src="/assets/badges/gemini-agent-ready.png" alt="Gemini Agent Ready badge">
-        <div>
-          <div class="cert-org">Google</div>
-          <div class="cert-title">Gemini Agent Ready</div>
-          <div class="cert-meta">Nov 2026</div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="google">
-        <img src="/assets/badges/gear-scaling-agents.png" alt="GEAR Scaling Agents Across the Enterprise badge">
-        <div>
-          <div class="cert-org">Google</div>
-          <div class="cert-title">GEAR Scaling Agents Across the Enterprise</div>
-          <div class="cert-meta">Dec 2026 · <a href="https://g.dev/youz" target="_blank" rel="noopener">Verify ↗</a></div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="google">
-        <img src="/assets/badges/kaggle-code-uploader.png" alt="Kaggle Code Uploader badge">
-        <div>
-          <div class="cert-org">Google · Kaggle</div>
-          <div class="cert-title">Kaggle Code Uploader Badge</div>
-          <div class="cert-meta">Kaggle</div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="nvidia">
-        <img src="/assets/badges/google-cloud-nvidia-community.png" alt="Google Cloud and NVIDIA Community Member badge">
-        <div>
-          <div class="cert-org">NVIDIA</div>
-          <div class="cert-title">Google Cloud &amp; NVIDIA Community Member</div>
-          <div class="cert-meta">Nov 2026</div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="anthropic">
-        <img src="/assets/badges/claude-human-agent-teams.png" alt="Building effective human-agent teams badge">
-        <div>
-          <div class="cert-org">Anthropic</div>
-          <div class="cert-title">Building effective human-agent teams (beta)</div>
-          <div class="cert-meta">Anthropic, Dec 2026</div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="anthropic">
-        <img src="/assets/badges/claude-ai-fluency.png" alt="AI Fluency badge">
-        <div>
-          <div class="cert-org">Anthropic</div>
-          <div class="cert-title">AI Fluency: Framework and foundations</div>
-          <div class="cert-meta">Anthropic, Dec 2026</div>
-        </div>
-      </article>
-
-      <article class="cert-card" data-org-item="anthropic">
-        <img src="/assets/badges/claude-ai-capabilities.png" alt="AI capabilities and limitations badge">
-        <div>
-          <div class="cert-org">Anthropic</div>
-          <div class="cert-title">AI capabilities and limitations</div>
-          <div class="cert-meta">Anthropic, Dec 2026 · <a href="https://academy.claude.com/verify/c8a3922589e18283343a4b4d0ee9a362" target="_blank" rel="noopener">Verify ↗</a></div>
-        </div>
-      </article>
     </div>
 
     <div class="info-box">
@@ -1126,8 +1471,8 @@
     <div class="sub-header">
       <div>
         <span class="hub-kicker">Production · Quality · Telemetry</span>
-        <h2>AI Tools (4)</h2>
-        <p>Four tools for sheet-metal production, quoting, 8D/CAPA quality analysis, and shop-floor monitoring.</p>
+        <h2>AI Tools (5)</h2>
+        <p>Four AI tools led by AI Quality Studio (Visual Defect Inspector + Spec Auditor), Drawing-to-Production CAM, CNC faults, and thickness SPC.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="nav-pill" data-goto="hub">← Back to Hub</button>
@@ -1136,17 +1481,59 @@
     </div>
 
     <div class="tools-grid">
-      <!-- Tool 1 -->
+      <!-- Tool 1 (NEW #1): AI Quality Studio (Visual Defect Inspector + Spec & Cert Auditor) -->
       <article class="tool-card">
         <div class="tool-preview" aria-hidden="true">
-          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="18" y="16" width="170" height="94" rx="6" stroke="#38bdf8" stroke-opacity="0.45" stroke-dasharray="4 3"/>
-            <path d="M34 32 H112 V58 H168 V94 H34 Z" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-            <circle cx="64" cy="70" r="10" stroke="#34d399" stroke-width="1.6"/>
-            <circle cx="136" cy="76" r="6" stroke="#34d399" stroke-width="1.6"/>
-            <text x="206" y="42" fill="#7dd3fc" font-size="10" font-family="monospace">CUT LENGTH: 1,420 mm</text>
-            <text x="206" y="64" fill="#a7f3d0" font-size="10" font-family="monospace">NEST UTIL:  88.4%</text>
-            <text x="206" y="86" fill="#cbd5e1" font-size="10" font-family="monospace">G-CODE:     READY</text>
+          <img src="/assets/samples/defect-burr.jpg" alt="AI Quality Studio macro inspection preview" style="width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.86) contrast(1.08)">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,28,0.18) 0%,rgba(8,14,28,0.72) 100%)"></div>
+          <div style="position:absolute;left:50%;top:22%;width:32%;height:42%;border:2px solid #fb7185;border-radius:6px;box-shadow:0 0 16px rgba(251,113,133,0.65),inset 0 0 18px rgba(251,113,133,0.22)"></div>
+          <div style="position:absolute;left:12%;bottom:10px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span style="padding:3px 9px;border-radius:999px;background:rgba(8,14,28,0.82);border:1px solid rgba(251,191,36,0.55);color:#fde68a;font:700 10px ui-monospace,monospace">VISION AI · 96% CONF</span>
+            <span style="padding:3px 9px;border-radius:999px;background:rgba(8,14,28,0.82);border:1px solid rgba(52,211,153,0.5);color:#6ee7b7;font:700 10px ui-monospace,monospace">SPEC AUDIT · Cpk</span>
+          </div>
+        </div>
+        <span class="tool-badge">#1 · Vision QC &amp; Spec Audit</span>
+        <h3>AI Quality Studio</h3>
+        <p>Dual-mode quality suite combining HQ Visual Defect Inspection (bounding boxes &amp; heatmaps) with automated Spec &amp; Cert Compliance Auditing.</p>
+        <ul>
+          <li>Pre-loaded HQ macro samples (Edge Burr, Surface Gouge, Clean Pass)</li>
+          <li>Live CTQ tolerance bars, Cp/Cpk capability plot &amp; compliance matrix</li>
+          <li>Upload any PNG/JPG/WebP photo, Spec PDF, or Inspection CSV</li>
+        </ul>
+        <div class="tool-actions-row">
+          <a class="tool-launch" href="/visual-inspector">Visual Inspector →</a>
+          <a class="tool-launch secondary" href="/spec-auditor">Spec Auditor →</a>
+        </div>
+      </article>
+
+      <!-- Tool 2: Drawing-to-Production AI (Rich Isometric Filled Glass Thumbnail) -->
+      <article class="tool-card">
+        <div class="tool-preview" aria-hidden="true">
+          <svg viewBox="0 0 360 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="d2pGlow" cx="30%" cy="45%" r="60%">
+                <stop stop-color="#38bdf8" stop-opacity="0.32"/>
+                <stop offset="1" stop-color="#0b1222" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="metalPlate" x1="36" y1="26" x2="176" y2="122" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7dd3fc" stop-opacity="0.42"/>
+                <stop offset="0.55" stop-color="#3b82f6" stop-opacity="0.28"/>
+                <stop offset="1" stop-color="#6366f1" stop-opacity="0.42"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="148" fill="url(#d2pGlow)"/>
+            <!-- 3D Extruded Filled Sheet-Metal Bracket -->
+            <path d="M40 38 H118 V68 H172 V112 H40 Z" fill="rgba(15,23,42,0.85)" transform="translate(6,8)"/>
+            <path d="M40 38 H118 V68 H172 V112 H40 Z" fill="url(#metalPlate)" stroke="#bae6fd" stroke-width="1.8"/>
+            <circle cx="72" cy="84" r="13" fill="#0b1326" stroke="#6ee7b7" stroke-width="2.2"/>
+            <circle cx="138" cy="90" r="8" fill="#0b1326" stroke="#6ee7b7" stroke-width="2.2"/>
+            <!-- Floating Glass Metric Pills -->
+            <rect x="196" y="24" width="144" height="28" rx="9" fill="rgba(255,255,255,0.08)" stroke="rgba(125,211,252,0.34)"/>
+            <text x="208" y="42" fill="#e0f2fe" font-size="10.5" font-family="monospace" font-weight="700">CUT · 1,420 mm</text>
+            <rect x="196" y="60" width="144" height="28" rx="9" fill="rgba(52,211,153,0.14)" stroke="rgba(52,211,153,0.38)"/>
+            <text x="208" y="78" fill="#a7f3d0" font-size="10.5" font-family="monospace" font-weight="700">NEST · 88.4% UTIL</text>
+            <rect x="196" y="96" width="144" height="28" rx="9" fill="rgba(129,140,248,0.16)" stroke="rgba(165,180,252,0.4)"/>
+            <text x="208" y="114" fill="#e0e7ff" font-size="10.5" font-family="monospace" font-weight="700">G-CODE · READY</text>
           </svg>
         </div>
         <span class="tool-badge">Production · Quote · CAM</span>
@@ -1161,46 +1548,31 @@
         <a class="tool-launch" href="/drawing-to-production">Open Drawing-to-Production →</a>
       </article>
 
-      <!-- Tool 2 -->
+      <!-- Tool 3: CNC Fault Tracking (Rich Filled Radial Cockpit Thumbnail) -->
       <article class="tool-card">
         <div class="tool-preview" aria-hidden="true">
-          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="28" y1="63" x2="195" y2="63" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="60" y1="26" x2="88" y2="63" stroke="#818cf8" stroke-width="1.5"/>
-            <line x1="110" y1="26" x2="138" y2="63" stroke="#818cf8" stroke-width="1.5"/>
-            <line x1="60" y1="100" x2="88" y2="63" stroke="#34d399" stroke-width="1.5"/>
-            <line x1="110" y1="100" x2="138" y2="63" stroke="#34d399" stroke-width="1.5"/>
-            <polygon points="195,55 215,63 195,71" fill="#38bdf8"/>
-            <text x="228" y="44" fill="#fde68a" font-size="10" font-family="monospace">8D / CAPA D1–D8</text>
-            <text x="228" y="66" fill="#a7f3d0" font-size="10" font-family="monospace">Cp / Cpk: COMPUTED</text>
-            <text x="228" y="88" fill="#cbd5e1" font-size="10" font-family="monospace">PFMEA RPN TRACKER</text>
-          </svg>
-        </div>
-        <span class="tool-badge">Quality · 8D / CAPA</span>
-        <h3>AI Quality Agent (8D/CAPA Copilot)</h3>
-        <p>Describe a nonconformance (NCR text, measurements, optional defect photo or CSV of readings) and get a full D1–D8 report.</p>
-        <ul>
-          <li>6M Ishikawa diagram + two 5-Why chains (occurrence and escape)</li>
-          <li>Capability stats (mean, σ, Cp, Cpk) computed from your CSV</li>
-          <li>PFMEA line with S/O/D, RPN and Action Priority, before and after</li>
-          <li>CAPA tracker saved in your browser, printable 8D report (PDF)</li>
-        </ul>
-        <a class="tool-launch" href="/quality-agent">Open Quality Agent →</a>
-      </article>
-
-      <!-- Tool 3 -->
-      <article class="tool-card">
-        <div class="tool-preview" aria-hidden="true">
-          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="72" cy="63" r="36" stroke="rgba(148,163,184,0.2)" stroke-width="8"/>
-            <path d="M72 27 A36 36 0 1 1 38 76" stroke="#34d399" stroke-width="8" stroke-linecap="round"/>
-            <text x="56" y="68" fill="#fff" font-size="14" font-family="monospace" font-weight="bold">91%</text>
-            <rect x="136" y="24" width="202" height="22" rx="6" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.35)"/>
-            <text x="148" y="39" fill="#6ee7b7" font-size="10" font-family="monospace">● CNC-01 RUNNING · OK</text>
-            <rect x="136" y="54" width="202" height="22" rx="6" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.4)"/>
-            <text x="148" y="69" fill="#fcd34d" font-size="10" font-family="monospace">▲ CNC-03 PM RECOMMENDED</text>
-            <rect x="136" y="84" width="202" height="22" rx="6" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.3)"/>
-            <text x="148" y="99" fill="#bae6fd" font-size="10" font-family="monospace">↻ RECURRENCE MONITOR ON</text>
+          <svg viewBox="0 0 360 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="cncGlow" cx="24%" cy="50%" r="55%">
+                <stop stop-color="#34d399" stop-opacity="0.28"/>
+                <stop offset="1" stop-color="#0b1222" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ringGrad" x1="30" y1="30" x2="115" y2="118" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#34d399"/>
+                <stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="148" fill="url(#cncGlow)"/>
+            <circle cx="76" cy="74" r="44" fill="rgba(15,23,42,0.72)" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+            <path d="M76 30 A44 44 0 1 1 36 92" stroke="url(#ringGrad)" stroke-width="10" stroke-linecap="round"/>
+            <text x="54" y="79" fill="#fff" font-size="18" font-family="monospace" font-weight="700">91%</text>
+            <text x="64" y="95" fill="#94a3b8" font-size="9" font-family="monospace">OEE</text>
+            <rect x="142" y="24" width="198" height="28" rx="9" fill="rgba(52,211,153,0.16)" stroke="rgba(52,211,153,0.42)"/>
+            <text x="155" y="42" fill="#a7f3d0" font-size="10.5" font-family="monospace" font-weight="700">● CNC-01 RUNNING · OK</text>
+            <rect x="142" y="60" width="198" height="28" rx="9" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.44)"/>
+            <text x="155" y="78" fill="#fde68a" font-size="10.5" font-family="monospace" font-weight="700">▲ CNC-03 PM ALERT</text>
+            <rect x="142" y="96" width="198" height="28" rx="9" fill="rgba(56,189,248,0.14)" stroke="rgba(125,211,252,0.36)"/>
+            <text x="155" y="114" fill="#e0f2fe" font-size="10.5" font-family="monospace" font-weight="700">↻ RISK MONITOR ACTIVE</text>
           </svg>
         </div>
         <span class="tool-badge">CNC · Maintenance</span>
@@ -1211,22 +1583,34 @@
           <li>Predicted fault risk score and alerts such as “PM recommended”</li>
           <li>History saved in your browser</li>
         </ul>
-        <a class="tool-launch" href="https://yousif5991-max.github.io/cnc-ai/" target="_blank" rel="noopener">Open CNC Fault Tracking ↗</a>
+        <a class="tool-launch" href="/cnc-ai">Open CNC Fault Tracking ↗</a>
       </article>
 
-      <!-- Tool 4 -->
+      <!-- Tool 4: Thickness Measurement (Rich Gradient Area SPC Thumbnail) -->
       <article class="tool-card">
         <div class="tool-preview" aria-hidden="true">
-          <svg viewBox="0 0 360 126" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="22" y1="28" x2="338" y2="28" stroke="#f59e0b" stroke-opacity="0.6" stroke-dasharray="4 4"/>
-            <line x1="22" y1="63" x2="338" y2="63" stroke="#38bdf8" stroke-opacity="0.35"/>
-            <line x1="22" y1="98" x2="338" y2="98" stroke="#f59e0b" stroke-opacity="0.6" stroke-dasharray="4 4"/>
-            <polyline points="28,66 68,54 108,61 148,46 188,68 228,57 268,49 308,62 332,56" stroke="#34d399" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="148" cy="46" r="4" fill="#34d399"/>
-            <circle cx="268" cy="49" r="4" fill="#34d399"/>
-            <text x="26" y="22" fill="#fcd34d" font-size="9" font-family="monospace">UCL +0.05 mm</text>
-            <text x="26" y="113" fill="#fcd34d" font-size="9" font-family="monospace">LCL -0.05 mm</text>
-            <text x="242" y="22" fill="#6ee7b7" font-size="9" font-family="monospace">FPY · IN TOLERANCE</text>
+          <svg viewBox="0 0 360 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="spcArea" x1="0" y1="44" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#34d399" stop-opacity="0.38"/>
+                <stop offset="1" stop-color="#38bdf8" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="spcStroke" x1="20" y1="74" x2="340" y2="74" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+            <rect x="20" y="34" width="320" height="80" rx="10" fill="rgba(52,211,153,0.06)" stroke="rgba(255,255,255,0.08)"/>
+            <path d="M24 82 L68 64 L112 72 L156 50 L200 78 L244 62 L288 54 L336 66 L336 114 L24 114 Z" fill="url(#spcArea)"/>
+            <polyline points="24,82 68,64 112,72 156,50 200,78 244,62 288,54 336,66" stroke="url(#spcStroke)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="156" cy="50" r="5" fill="#6ee7b7" stroke="#0b1326" stroke-width="2"/>
+            <circle cx="288" cy="54" r="5" fill="#6ee7b7" stroke="#0b1326" stroke-width="2"/>
+            <rect x="22" y="12" width="102" height="18" rx="9" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.4)"/>
+            <text x="31" y="24" fill="#fde68a" font-size="9.5" font-family="monospace" font-weight="700">UCL +0.05 mm</text>
+            <rect x="228" y="12" width="112" height="18" rx="9" fill="rgba(52,211,153,0.16)" stroke="rgba(52,211,153,0.42)"/>
+            <text x="237" y="24" fill="#a7f3d0" font-size="9.5" font-family="monospace" font-weight="700">FPY · IN SPEC</text>
+            <rect x="22" y="119" width="102" height="18" rx="9" fill="rgba(251,191,36,0.14)" stroke="rgba(251,191,36,0.35)"/>
+            <text x="31" y="131" fill="#fde68a" font-size="9.5" font-family="monospace" font-weight="700">LCL -0.05 mm</text>
           </svg>
         </div>
         <span class="tool-badge">Quality Control · SPC</span>
@@ -1237,8 +1621,32 @@
           <li>Part-number logging and first-pass yield</li>
           <li>SPC individuals (X) chart, CSV export</li>
         </ul>
-        <a class="tool-launch" href="https://yousif5991-max.github.io/sheet-qc/" target="_blank" rel="noopener">Open Thickness Measurement ↗</a>
+        <a class="tool-launch" href="/sheet-qc">Open Thickness Measurement ↗</a>
       </article>
+    <article class="card tool-card">
+      <div class="tool-thumb" style="background:radial-gradient(circle at 50% 42%,rgba(45,140,255,0.28),rgba(6,14,32,0.92));position:relative;overflow:hidden;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:132px;border:1px solid rgba(102,200,255,0.28)">
+        <svg viewBox="0 0 130 100" width="120" height="92" aria-hidden="true">
+          <ellipse cx="65" cy="84" rx="48" ry="10" fill="none" stroke="rgba(102,200,255,0.35)" stroke-dasharray="4 4"/>
+          <circle cx="65" cy="48" r="24" fill="rgba(102,200,255,0.14)" stroke="#66c8ff" stroke-width="1.8"/>
+          <circle cx="65" cy="48" r="10" fill="rgba(62,229,160,0.25)" stroke="#3ee5a0" stroke-width="1.6"/>
+          <circle cx="34" cy="24" r="9" fill="rgba(255,190,92,0.18)" stroke="#ffbe5c" stroke-width="1.4"/>
+          <circle cx="96" cy="24" r="9" fill="rgba(255,107,125,0.18)" stroke="#ff6b7d" stroke-width="1.4"/>
+          <line x1="65" y1="48" x2="34" y2="24" stroke="#66c8ff" stroke-dasharray="3 3"/>
+          <line x1="65" y1="48" x2="96" y2="24" stroke="#66c8ff" stroke-dasharray="3 3"/>
+        </svg>
+        <div style="font-family:ui-monospace,monospace;font-size:.72rem;color:#bfe8ff;line-height:1.55">
+          <div style="color:#3ee5a0;font-weight:700">J.A.R.V.I.S. 3D CAD</div>
+          <div>STEP · SLDPRT · STL</div>
+          <div>5-FINGER EXPLODE</div>
+          <div style="color:#ffbe5c">LIVE HAND TRACKING</div>
+        </div>
+      </div>
+      <div class="tool-meta" style="margin-top:12px"><span class="badge ok">Spatial 3D · Hand Gestures · CAD</span></div>
+      <h3 style="margin:8px 0 6px;font-size:1.15rem">Holographic Viewing for STEP, SLD &amp; Mechanical Parts</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:.88rem">J.A.R.V.I.S.-style holographic 3D viewer for STEP, SolidWorks, STL, and OBJ assemblies—unfold the 5 fingers of 1 hand to explode parts in real time.</p>
+      <div class="btns"><a class="btn primary" href="/holographic-cad">Open Holographic Viewer →</a></div>
+    </article>
+
     </div>
 
     <div class="info-box">
@@ -1246,11 +1654,17 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    Built by <strong>Yousif Moawad Abd-Elsamad</strong> ·
-    <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max</a> ·
-    <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source</a> ·
-    <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio</a>
+  <footer class="site-footer" aria-label="Bottom Header">
+    <div class="footer-head">
+      <span class="footer-brand">Built by <strong>Yousif Moawad Abd-Elsamad</strong></span>
+      <span class="status-pill"><span class="status-dot"></span>Live · Real AI</span>
+    </div>
+    <p class="footer-note">Static Liquid Glass front end powered by Cloudflare serverless AI. Uploaded drawings and quality data are processed on the fly and never stored.</p>
+    <div class="footer-links">
+      <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max ↗</a>
+      <a href="https://github.com/Yousif5991-max/ai-manufacturing-tools" target="_blank" rel="noopener">Source Code ↗</a>
+      <a href="https://yousif5991-max.github.io/" target="_blank" rel="noopener">Portfolio ↗</a>
+    </div>
   </footer>
 </div>
 

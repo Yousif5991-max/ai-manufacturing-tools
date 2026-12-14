@@ -7,11 +7,14 @@ return handler; })();
 const drawing = (() => {
 /*__DRAWING__*/
 return handler; })();
+const cnc = (() => {
+/*__CNC__*/
+return handler; })();
 const health = (req, res) => res.status(200).json({ ok: true, ai: Boolean(process.env.INTERFAZE_API_KEY), provider: "Interfaze", time: new Date().toISOString() });
 const FILES = /*__FILES__*/;
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
-const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", pdf: "application/pdf", dxf: "text/plain; charset=utf-8", csv: "text/csv; charset=utf-8", png: "image/png", svg: "image/svg+xml", json: "application/json" };
-const API = { quality, drawing, health };
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; worker-src 'self' blob:; font-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
+const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", pdf: "application/pdf", dxf: "text/plain; charset=utf-8", csv: "text/csv; charset=utf-8", png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", json: "application/json" };
+const API = { quality, drawing, cnc, health };
 const MAX_BODY = 4_500_000;
 function secure(h) {
   h.set("X-Content-Type-Options", "nosniff"); h.set("Referrer-Policy", "strict-origin-when-cross-origin");

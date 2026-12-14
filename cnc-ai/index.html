@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#071022">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
+<title>AI CNC Fault &amp; Predictive Maintenance Command Center</title>
+<meta name="description" content="Real AI CNC fault diagnosis, fleet health monitoring, predictive RUL scoring, technician playbooks, and PM work orders.">
+<link rel="stylesheet" href="/assets/styles.css?v=3">
+<style>
+/* CNC AI Command Center Extensions */
+.hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.scenario-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(168,205,255,0.12)}
+.scenario-label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:4px}
+.chip-btn{
+  font-size:.78rem;font-weight:600;padding:6px 11px;border-radius:999px;
+  background:rgba(102,200,255,0.1);border:1px solid rgba(102,200,255,0.26);color:#d7eeff;cursor:pointer;
+  transition:all .18s;
+}
+.chip-btn:hover,.chip-btn.active{background:linear-gradient(135deg,rgba(37,136,255,0.45),rgba(102,200,255,0.24));border-color:var(--accent);color:#fff}
+.chip-btn.crit{border-color:rgba(255,107,125,0.38);background:rgba(255,107,125,0.12);color:#ffc4cc}
+.chip-btn.crit:hover,.chip-btn.crit.active{background:rgba(255,107,125,0.28);border-color:var(--bad);color:#fff}
+
+/* Fleet Health Cards */
+.fleet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.m-card{
+  position:relative;cursor:pointer;padding:14px;border-radius:16px;
+  background:linear-gradient(155deg, rgba(255,255,255,0.075), rgba(14,28,56,0.52));
+  border:1px solid var(--line);transition:transform .18s,border-color .18s,box-shadow .18s;
+  min-width:0;
+}
+.m-card:hover{transform:translateY(-2px);border-color:var(--line-bright)}
+.m-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(102,200,255,0.24), 0 12px 28px rgba(0,12,34,0.5)}
+.m-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.m-name{font-weight:700;font-size:.9rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-ring-row{display:flex;align-items:center;gap:12px;margin:6px 0}
+.ring-wrap{position:relative;width:50px;height:50px;flex:0 0 50px}
+.ring-wrap svg{width:50px;height:50px;transform:rotate(-90deg)}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;color:#fff}
+.m-meta{font-size:.76rem;color:var(--muted);line-height:1.45;min-width:0}
+.m-meta b{color:#fff}
+.m-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(168,205,255,0.1);font-size:.73rem;color:var(--muted)}
+
+/* AI Copilot Centerpiece */
+.ai-studio{
+  border-color:rgba(102,200,255,0.32);
+  background:linear-gradient(150deg, rgba(34,92,188,0.22) 0%, rgba(12,26,54,0.62) 55%, rgba(7,15,34,0.78) 100%);
+  margin-bottom:14px;
+}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ai-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+.ai-prompt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-bottom:14px}
+.ai-prompt-row textarea{min-height:54px;max-height:120px;resize:vertical}
+.ai-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ai-box{
+  background:rgba(6,14,30,0.62);border:1px solid rgba(168,205,255,0.16);border-radius:14px;padding:14px;min-width:0;
+}
+.ai-box.span2{grid-column:span 2}
+.ai-box h3{margin:0 0 8px;font-size:.76rem;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+.verdict-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.verdict-title{font-size:1.12rem;font-weight:800;color:#fff;margin:0}
+.verdict-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.vk{background:rgba(255,255,255,0.04);border:1px solid rgba(168,205,255,0.12);border-radius:10px;padding:8px 10px}
+.vk span{display:block;font-size:.69rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.vk strong{font-size:1.02rem;color:#fff}
+
+.cause-item{margin-bottom:10px}
+.cause-item:last-child{margin-bottom:0}
+.cause-top{display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;color:#fff;margin-bottom:4px;gap:8px}
+.cause-bar{height:7px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden}
+.cause-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2588ff,#66c8ff)}
+.cause-ev{font-size:.77rem;color:var(--muted);margin-top:3px}
+
+.step-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.step-item{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.035);border:1px solid rgba(168,205,255,0.1);font-size:.83rem}
+.step-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--ok);flex:0 0 auto}
+.step-item.done{opacity:.58;text-decoration:line-through}
+.step-meta{display:block;font-size:.73rem;color:var(--warn);margin-top:2px}
+
+.parts-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.part-tag{font-size:.76rem;padding:4px 10px;border-radius:999px;background:rgba(102,200,255,0.12);border:1px solid rgba(102,200,255,0.25);color:#d8eeff}
+.pm-card{margin-top:10px;padding:10px 12px;border-radius:11px;background:rgba(62,229,160,0.09);border:1px solid rgba(62,229,160,0.26);font-size:.82rem}
+.pm-card b{color:var(--ok)}
+
+.telemetry-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tele-pill{background:rgba(6,14,30,0.55);border:1px solid rgba(168,205,255,0.14);border-radius:12px;padding:10px 12px}
+.tele-pill span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tele-pill strong{font-size:1.08rem;color:#fff}
+
+.chart-box{height:220px;position:relative}
+.chart-box canvas{width:100%;height:100%}
+
+@media (max-width:960px){.fleet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .ai-prompt-row{grid-template-columns:1fr}
+  .ai-results{grid-template-columns:1fr}
+  .ai-box.span2{grid-column:span 1}
+  .verdict-kpis,.telemetry-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:460px){
+  .fleet-grid{grid-template-columns:1fr}
+  .verdict-kpis{grid-template-columns:1fr}
+}
+
+/* Horizontal Alignment Override (Desktop Grid + Mobile Smooth Horizontal Rails) */
+.scenario-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.scenario-bar::-webkit-scrollbar,.fleet-grid::-webkit-scrollbar,.charts-rail::-webkit-scrollbar,.ai-sub-rail::-webkit-scrollbar{display:none}
+.scenario-bar>*{flex:0 0 auto;white-space:nowrap}
+
+/* Fleet: 4-across horizontal on desktop, 2-visible smooth horizontal snap-rail on mobile */
+.fleet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+
+/* Verdict KPIs: always 3-across horizontal */
+.verdict-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.vk{padding:8px 9px}
+.vk strong{font-size:.94rem}
+
+/* AI Prompt Row: always horizontal input + button */
+.ai-prompt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;margin-bottom:12px}
+.ai-prompt-row textarea{min-height:48px;padding:8px 10px;font-size:.86rem}
+#btnRunAI{min-height:48px;padding:0 14px;font-size:.84rem}
+
+/* KPIs: 4-across horizontal on desktop, compact 4-across / 2x2 on narrow */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+
+/* Charts: 3-across horizontal */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+
+@media (max-width:900px){
+  .fleet-grid{
+    display:grid;grid-template-columns:none;grid-auto-flow:column;
+    grid-auto-columns:minmax(205px,46vw);overflow-x:auto;scroll-snap-type:x mandatory;
+    padding-bottom:4px;
+  }
+  .fleet-grid .m-card{scroll-snap-align:start}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid3{
+    display:grid;grid-template-columns:none;grid-auto-flow:column;
+    grid-auto-columns:minmax(270px,78vw);overflow-x:auto;scroll-snap-type:x mandatory;
+    padding-bottom:4px;
+  }
+  .grid3 .card{scroll-snap-align:start}
+  .ai-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ai-box.span2{grid-column:span 2}
+}
+@media (max-width:600px){
+  .ai-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ai-box{padding:11px}
+  .ai-box.span2{grid-column:span 2}
+  .verdict-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .vk span{font-size:.62rem}
+  .vk strong{font-size:.82rem}
+  .ai-prompt-row{grid-template-columns:minmax(0,1fr) auto}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .kpis .card{padding:10px 8px}
+  .kpis h2{font-size:.6rem;letter-spacing:.06em;margin-bottom:4px}
+  .kpis .kpi .v{font-size:1.05rem}
+  .kpis .kpi .s{font-size:.65rem;line-height:1.25}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (max-width:440px){
+  .grid2{
+    display:grid;grid-template-columns:none;grid-auto-flow:column;
+    grid-auto-columns:minmax(290px,86vw);overflow-x:auto;scroll-snap-type:x mandatory;
+    padding-bottom:4px;
+  }
+  .grid2 .card{scroll-snap-align:start}
+  .ai-results{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  .ai-box:not(.span2){font-size:.78rem}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/#tools">← Back to AI Tools</a>
+    <span class="badge ok" id="aiModeBadge">Live AI · Predictive Diagnostics</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-row">
+      <div>
+        <h1>AI CNC Fault &amp; Predictive Maintenance</h1>
+        <p>Monitor your CNC fleet in real time, detect escalating alarm clusters and cycle-time drift, and run <strong>AI Root-Cause Diagnosis</strong> to generate step-by-step technician playbooks, spare-part lists, and Preventive Maintenance (PM) work orders.</p>
+      </div>
+    </div>
+    <div class="scenario-bar">
+      <span class="scenario-label">Pre-loaded AI Scenarios:</span>
+      <button type="button" class="chip-btn crit" data-preset="laser">Laser Head Drift (Critical)</button>
+      <button type="button" class="chip-btn" data-preset="chiller">Chiller Thermal Runaway</button>
+      <button type="button" class="chip-btn" data-preset="servo">Press Brake Servo Overload</button>
+      <button type="button" class="chip-btn" data-preset="healthy">Healthy Shift Baseline</button>
+      <label class="chip-btn" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;cursor:pointer">
+        <span>↑ Upload Alarm CSV</span>
+        <input id="csvUpload" type="file" accept=".csv,.txt" style="display:none">
+      </label>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" aria-live="polite"></div>
+
+  <!-- Live Fleet Health Selector -->
+  <section class="fleet-grid" id="fleetGrid" aria-label="CNC Fleet Health"></section>
+
+  <!-- AI Predictive Copilot Centerpiece -->
+  <section class="card ai-studio" id="aiStudio">
+    <div class="ai-head">
+      <div class="ai-title-wrap">
+        <span class="ai-pulse"></span>
+        <h2 style="margin:0">AI Predictive Maintenance Copilot · <span id="activeMachineLabel" style="color:#fff">All CNC Fleet</span></h2>
+      </div>
+      <div class="btns">
+        <button type="button" class="ghost sm" id="btnAllFleet">Show All Fleet</button>
+        <button type="button" class="ghost sm" id="btnPrintPM">Export PM Work Order</button>
+      </div>
+    </div>
+
+    <div class="ai-prompt-row">
+      <textarea id="aiSymptom" placeholder="Describe what the operator noticed (optional) — e.g. 'Burr increased after 3rd sheet, assist gas pressure oscillating on 3mm S235JR, nozzle hot to touch'"></textarea>
+      <button type="button" class="primary" id="btnRunAI" style="min-height:54px;white-space:nowrap">✦ Run AI Diagnosis</button>
+    </div>
+
+    <div class="ai-results" id="aiResults"></div>
+  </section>
+
+  <!-- KPI Summary -->
+  <section class="kpis" aria-label="Fleet KPIs">
+    <div class="card kpi"><h2>Active Faults (20-win)</h2><div class="v" id="kActive">0</div><div class="s"><span id="kTotal">0</span> total logged</div></div>
+    <div class="card kpi" id="kRiskCard"><h2>AI Failure Risk</h2><div class="v" id="kRisk">Low</div><div class="s">Score <span id="kScore">0</span>/100</div></div>
+    <div class="card kpi"><h2>MTBF / Top Alarm</h2><div class="v" id="kTop">—</div><div class="s" id="kTopSub">no events yet</div></div>
+    <div class="card kpi"><h2>Total Downtime</h2><div class="v" id="kDown">0 min</div><div class="s" id="kDownSub">Est. cost impact: EGP 0</div></div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid3">
+    <div class="card"><p class="chart-title">Predictive Risk &amp; Fault Trend</p><div class="chart-box"><canvas id="cTime"></canvas></div></div>
+    <div class="card"><p class="chart-title">Downtime by Machine (min)</p><div class="chart-box"><canvas id="cMachine"></canvas></div></div>
+    <div class="card"><p class="chart-title">Alarm Pareto (Top Codes)</p><div class="chart-box"><canvas id="cAlarms"></canvas></div></div>
+  </section>
+
+  <!-- Event Logger + Live Alerts -->
+  <section class="grid2">
+    <div class="card">
+      <h2>Log Machine Event / Telemetry</h2>
+      <form id="eventForm" novalidate>
+        <div class="row r2">
+          <label>Machine
+            <select id="fMachine">
+              <option>Trumpf Laser 3030</option>
+              <option>CO2 Laser 2kW</option>
+              <option>TruPunch 3000</option>
+              <option>Press Brake 120T</option>
+            </select>
+          </label>
+          <label>Alarm Code
+            <input id="fAlarm" list="alarmList" placeholder="e.g. E-1042" maxlength="20" autocomplete="off">
+            <datalist id="alarmList">
+              <option value="E-1042">Laser head collision / capacitive drift</option>
+              <option value="E-2107">Assist gas pressure low</option>
+              <option value="E-3301">Punch tool wear / tonnage spike</option>
+              <option value="E-4410">Sheet jam / clamp sensor fault</option>
+              <option value="E-5522">Servo axis overload</option>
+              <option value="E-6604">Chiller coolant temp high</option>
+            </datalist>
+          </label>
+        </div>
+        <div class="row r4">
+          <label>Downtime (min)<input id="fDown" type="number" min="0" step="0.5" placeholder="8"></label>
+          <label>Cycle (s)<input id="fCycle" type="number" min="0" step="0.1" placeholder="46"></label>
+          <label>Temp (°C)<input id="fTemp" type="number" step="0.1" placeholder="38.5"></label>
+          <label>Vib (mm/s)<input id="fVib" type="number" step="0.1" placeholder="3.2"></label>
+        </div>
+        <div class="btns">
+          <button type="submit" class="primary">+ Log Event</button>
+          <button type="button" id="btnSim">▶ Start Live Stream</button>
+          <button type="button" id="btnOne" class="ghost">+1 Sim Event</button>
+          <button type="button" id="btnExport" class="ghost">Export CSV</button>
+          <button type="button" id="btnClear" class="danger">Clear</button>
+        </div>
+        <p class="err" id="formErr"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Live AI Anomaly Alerts</h2>
+      <ul class="alerts" id="alertsList"></ul>
+    </div>
+  </section>
+
+  <!-- History Table -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="margin:0">Machine Event &amp; Telemetry History</h2>
+      <span class="small muted" id="histCount">0 events</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Machine</th><th>Alarm</th><th>Downtime</th><th>Cycle</th><th>Temp / Vib</th><th>Source</th><th></th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<footer>Yousif Moawad Abd-Elsamad · AI Manufacturing Tools · <a href="/#tools">Back to AI Tools</a></footer>
+<script src="/assets/bg-wave.js?v=1"></script>
+<script src="/cnc-ai/app.js?v=4"></script>
+</body>
+</html>

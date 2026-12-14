@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#040b18">
+<title>J.A.R.V.I.S. Holographic CAD · STEP, SLD &amp; Mechanical Parts</title>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --cyan:#5ce6ff;
+  --blue:#2588ff;
+  --gold:#ffae34;
+  --ok:#3ee5a0;
+  --glass:rgba(10,22,38,0.68);
+  --line:rgba(92,230,255,0.42);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:#040b18;color:#eef7ff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  user-select:none;touch-action:none;
+}
+#bgFallback{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(900px 640px at 50% 44%, rgba(28,108,205,0.34), transparent 62%),
+    linear-gradient(180deg,#040a17 0%,#08162e 55%,#030812 100%);
+}
+#camVideo{
+  position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
+  transform:scaleX(-1);opacity:0;transition:opacity .3s ease;pointer-events:none;
+}
+#camVideo.live{opacity:1}
+#camVideo.rear{transform:none}
+#holoCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;cursor:grab}
+#holoCanvas:active{cursor:grabbing}
+
+/* Top J.A.R.V.I.S. Bar — identical layout to reference */
+.hud-top{
+  position:fixed;top:max(12px,env(safe-area-inset-top));left:10px;right:10px;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none;
+}
+.hud-top>*{pointer-events:auto}
+.jarvis-pill{
+  display:flex;align-items:center;gap:8px;min-width:0;flex:1;max-width:52vw;
+  padding:6px 11px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.42);
+}
+.arc-ico{
+  width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+  border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 10px rgba(255,174,52,0.55);animation:spinSlow 8s linear infinite;
+}
+.arc-ico i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.eq-bars{display:flex;gap:2px;align-items:center;height:12px;flex:0 0 auto}
+.eq-bars span{width:2.5px;border-radius:2px;background:var(--cyan);animation:eq 1s ease-in-out infinite alternate}
+.eq-bars span:nth-child(2n){background:var(--gold);animation-delay:.2s}
+.eq-bars span:nth-child(3n){animation-delay:.4s}
+@keyframes eq{from{height:3px;opacity:.55}to{height:12px;opacity:1}}
+.j-txt{min-width:0;line-height:1.15}
+.j-title{font-family:var(--mono);font-size:.66rem;font-weight:800;letter-spacing:.13em;color:var(--cyan)}
+.j-sub{font-family:var(--mono);font-size:.58rem;color:rgba(232,245,255,0.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.top-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.hud-chip{
+  height:34px;padding:0 10px;border-radius:999px;font-family:var(--mono);font-size:.68rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#e8f6ff;cursor:pointer;
+  background:var(--glass);border:1px solid rgba(255,255,255,0.2);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+}
+.hud-chip.on{border-color:var(--cyan);background:rgba(37,168,255,0.34);color:#fff;box-shadow:0 0 14px rgba(92,230,255,0.42)}
+.hud-chip.voice-on{border-color:var(--gold);background:rgba(255,174,52,0.28);color:#ffe4b5;box-shadow:0 0 14px rgba(255,174,52,0.4)}
+.hud-chip.ico{width:34px;padding:0;font-size:.92rem}
+
+/* Bottom Controls — identical layout to reference */
+.hud-bottom{
+  position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:12px;right:12px;z-index:10;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none;
+}
+.hud-bottom>*{pointer-events:auto}
+.preset-stack{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.p-pill{
+  padding:8px 13px;border-radius:999px;font-family:var(--mono);font-size:.69rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#d6eeff;cursor:pointer;
+  background:var(--glass);border:1px solid rgba(168,205,255,0.26);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.p-pill.active{
+  background:linear-gradient(135deg,rgba(92,230,255,0.42),rgba(37,136,255,0.45));
+  border-color:var(--cyan);color:#fff;box-shadow:0 0 18px rgba(92,230,255,0.45);
+}
+
+/* Bottom-Right Circular Ring Button (matching PRINT HOLD) */
+.explode-orb{
+  position:relative;width:82px;height:82px;flex:0 0 82px;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle, rgba(255,174,52,0.24) 0%, rgba(12,24,42,0.8) 72%);
+  border:3px solid rgba(255,174,52,0.78);
+  box-shadow:0 0 24px rgba(255,174,52,0.34), inset 0 0 16px rgba(92,230,255,0.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:var(--gold);font-family:var(--mono);
+}
+.explode-orb.active{border-color:var(--cyan);box-shadow:0 0 26px rgba(92,230,255,0.55)}
+.explode-orb .lbl{font-size:.64rem;font-weight:800;letter-spacing:.08em}
+.explode-orb .pct{font-size:.94rem;font-weight:900;color:#fff}
+.explode-orb .sub{font-size:.54rem;color:rgba(255,220,160,0.88)}
+
+/* Settings Drawer */
+.drawer{
+  position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 44px);right:10px;z-index:12;
+  width:min(278px, calc(100vw - 20px));padding:12px;border-radius:16px;
+  background:rgba(6,16,34,0.9);border:1px solid var(--line);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 16px 38px rgba(0,0,0,0.62);display:none;
+}
+.drawer.open{display:block}
+.drawer h3{margin:0 0 8px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-family:var(--mono)}
+.drawer-row{display:flex;gap:6px;margin-bottom:9px}
+.d-btn{
+  flex:1;padding:7px 6px;border-radius:9px;font-size:.7rem;font-weight:700;cursor:pointer;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(168,205,255,0.2);color:#d7eeff;
+}
+.d-btn.on{background:rgba(37,136,255,0.42);border-color:var(--cyan);color:#fff}
+.drawer input[type=range]{width:100%;accent-color:var(--cyan)}
+.hint-mini{font-size:.66rem;color:rgba(200,222,248,0.76);margin:6px 0 0;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="bgFallback"></div>
+<video id="camVideo" autoplay playsinline muted></video>
+<canvas id="holoCanvas"></canvas>
+
+<!-- Top Bar (identical to J.A.R.V.I.S. screenshot) -->
+<div class="hud-top">
+  <div class="jarvis-pill">
+    <div class="arc-ico"><i></i></div>
+    <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="j-txt">
+      <div class="j-title">J.A.R.V.I.S.</div>
+      <div class="j-sub" id="hudSub">STARTING HAND TRACKER...</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="hud-chip" id="btnVoice">VOICE</button>
+    <button type="button" class="hud-chip" id="btnCam">CAM</button>
+    <button type="button" class="hud-chip ico" id="btnGear" title="Settings">⚙</button>
+    <a class="hud-chip ico" href="/#tools" title="Close">✕</a>
+  </div>
+</div>
+
+<!-- Settings Drawer -->
+<div class="drawer" id="drawer">
+  <h3>Hologram Style</h3>
+  <div class="drawer-row">
+    <button type="button" class="d-btn on" data-mode="holo">Hologram</button>
+    <button type="button" class="d-btn" data-mode="wire">Wire</button>
+    <button type="button" class="d-btn" data-mode="xray">X-Ray</button>
+  </div>
+  <div class="drawer-row">
+    <button type="button" class="d-btn on" id="btnSpin">Auto-Spin</button>
+    <button type="button" class="d-btn" id="btnFlip">Flip Cam</button>
+    <button type="button" class="d-btn" id="btnSnap">Snap</button>
+  </div>
+  <h3>Manual Explode</h3>
+  <input type="range" id="explodeSlider" min="0" max="100" value="0">
+  <p class="hint-mini" id="trackerInfo">Hand Engine: Initializing MediaPipe Hands (21 landmarks). Pinch 🤏 to grab &amp; spin, unfold all 5 fingers 🖐🏻 to explode.</p>
+</div>
+
+<!-- Bottom Presets + Hold-to-Explode Orb -->
+<div class="hud-bottom">
+  <div class="preset-stack">
+    <div class="preset-row">
+      <button type="button" class="p-pill active" data-model="gearbox">GEARBOX</button>
+      <button type="button" class="p-pill" data-model="turbo">TURBO</button>
+      <button type="button" class="p-pill" data-model="engine">ENGINE</button>
+      <button type="button" class="p-pill" data-model="valve">VALVE</button>
+    </div>
+    <div class="preset-row">
+      <label class="p-pill" style="margin:0">
+        + STEP / SLD
+        <input id="cadFile" type="file" accept=".step,.stp,.sldprt,.sldasm,.stl,.obj" style="display:none">
+      </label>
+    </div>
+  </div>
+
+  <button type="button" class="explode-orb" id="btnExplodeOrb">
+    <span class="lbl">EXPLODE</span>
+    <span class="pct" id="orbPct">0%</span>
+    <span class="sub">HOLD / 🖐🏻</span>
+  </button>
+</div>
+
+<script src="/holographic-cad/app.js?v=3"></script>
+</body>
+</html>

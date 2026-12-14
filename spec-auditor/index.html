@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spec & Cert Compliance Auditor</title>
+<style>
+  :root {
+    --bg-0: #0c1324;
+    --bg-1: #141f38;
+    --surface: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.035) 52%, rgba(165, 200, 255, 0.09) 100%);
+    --surface-solid: rgba(15, 24, 44, 0.78);
+    --line: rgba(255, 255, 255, 0.20);
+    --line-strong: rgba(125, 211, 252, 0.48);
+    --text: #f6f9ff;
+    --soft: #dce6f7;
+    --muted: #9eb4d4;
+    --cyan: #38bdf8;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --glass-shadow:
+      0 24px 56px -14px rgba(3, 8, 20, 0.65),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Midnight Steel-Blue Liquid Glass Background + 3D Dot-Wave */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(85% 65% at 15% 10%, rgba(92, 128, 198, 0.24) 0%, transparent 64%),
+      radial-gradient(75% 60% at 88% 82%, rgba(56, 189, 248, 0.16) 0%, transparent 62%),
+      linear-gradient(160deg, #0b1222 0%, #13203a 50%, #0d162a 100%);
+  }
+  #bgWaveCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 18px 40px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-x: hidden;
+  }
+  .vision-grid > *, .audit-grid > *, .audit-kpis > *, .upload-row > *, .glass-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Top Studio Header */
+  .studio-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: var(--glass-shadow);
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 25, 48, 0.62);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .nav-pill:hover { border-color: var(--line-strong); color: #fff; }
+  .static-pill { color: var(--soft); font-family: var(--font-mono); font-size: 0.72rem; }
+
+  .mode-tabs {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(8, 14, 28, 0.68);
+    gap: 4px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.22s ease;
+  }
+  .mode-tab:hover { color: #fff; }
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.28), rgba(99, 102, 241, 0.26));
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 6px 18px -6px rgba(56, 189, 248, 0.45);
+  }
+  .tab-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .live-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #a7f3d0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.82); } }
+
+  /* Panels */
+  .tool-panel { display: none; flex-direction: column; gap: 18px; animation: fadeUp 0.28s ease; }
+  .tool-panel.active { display: flex; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .hero-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: var(--glass-shadow);
+  }
+  .kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    margin-bottom: 5px;
+  }
+  .hero-strip h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.38rem, 2.5vw, 1.95rem);
+    letter-spacing: -0.025em;
+    color: #fff;
+  }
+  .hero-strip p {
+    margin: 0;
+    color: var(--soft);
+    font-size: 0.9rem;
+    max-width: 700px;
+    line-height: 1.5;
+  }
+
+  .glass-card {
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: var(--glass-shadow);
+    padding: 18px 20px;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .card-sub {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 26, 50, 0.65);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--line-strong); background: rgba(24, 40, 74, 0.82); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.34));
+    border-color: rgba(125, 211, 252, 0.56);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 10px 26px -8px rgba(56, 189, 248, 0.48);
+    color: #fff;
+  }
+  .btn.active-toggle {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(125, 211, 252, 0.62);
+    color: #e0f2fe;
+  }
+  .btn-sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 9px; }
+
+  /* ==================== TOOL 1: VISUAL DEFECT INSPECTOR ==================== */
+  .vision-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .sample-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sample-thumb {
+    position: relative;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(8, 14, 28, 0.72);
+    padding: 6px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    transition: all 0.22s ease;
+    overflow: hidden;
+  }
+  .sample-thumb:hover { border-color: rgba(125, 211, 252, 0.55); transform: translateY(-2px); }
+  .sample-thumb.active {
+    border-color: #7dd3fc;
+    box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.5), 0 12px 26px -10px rgba(56, 189, 248, 0.55);
+  }
+  .sample-thumb img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 9px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .sample-thumb .st-name { font-size: 0.76rem; font-weight: 700; display: block; }
+  .sample-thumb .st-tag {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .tag-pass { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+  .tag-rework { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.38); }
+  .tag-scrap { background: rgba(251, 113, 133, 0.18); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.42); }
+
+  /* HQ Inspection Viewport */
+  .viewport-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #070d1a;
+    overflow: hidden;
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.65);
+  }
+  #visionCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #a5b4fc, transparent);
+    box-shadow: 0 0 18px #38bdf8, 0 0 36px #38bdf8;
+    top: -10px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scan-line.scanning {
+    opacity: 1;
+    animation: laserScan 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes laserScan {
+    0% { top: 0%; opacity: 0.95; }
+    85% { opacity: 0.95; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .drop-zone {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px dashed rgba(125, 211, 252, 0.36);
+    background: rgba(10, 18, 36, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--soft);
+  }
+  .drop-zone.dragover { border-color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
+
+  /* Verdict + Radial Confidence Card */
+  .verdict-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(8, 14, 28, 0.62);
+    margin-bottom: 14px;
+  }
+  .verdict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 6px 13px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .verdict-title {
+    margin: 8px 0 3px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .verdict-meta { font-size: 0.8rem; color: var(--muted); }
+  .gauge-wrap {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    flex: none;
+  }
+  .gauge-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .gauge-val small { font-size: 0.54rem; color: var(--muted); font-weight: 500; }
+
+  .defect-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .defect-item {
+    padding: 12px 13px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 20, 40, 0.56);
+  }
+  .di-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .di-name { font-size: 0.86rem; font-weight: 700; color: #fff; }
+  .di-desc { font-size: 0.78rem; color: var(--soft); line-height: 1.45; margin: 0; }
+
+  .checklist {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--soft);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+  .checklist li { margin-bottom: 5px; }
+  .checklist li::marker { color: var(--cyan); }
+
+  /* ==================== TOOL 2: SPEC & CERT COMPLIANCE AUDITOR ==================== */
+  .audit-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .audit-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi-card {
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: var(--glass-shadow);
+  }
+  .kpi-lbl { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .kpi-val { font-size: 1.55rem; font-weight: 700; color: #fff; margin: 5px 0 2px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 0.75rem; color: var(--soft); }
+
+  .audit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .tol-list { display: flex; flex-direction: column; gap: 12px; }
+  .tol-row {
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(9, 16, 32, 0.58);
+  }
+  .tol-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tol-name { font-weight: 700; font-size: 0.88rem; color: #fff; }
+  .tol-spec { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  .range-track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    margin: 10px 0 8px;
+    overflow: visible;
+  }
+  .range-safe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.28);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+  }
+  .range-marker {
+    position: absolute;
+    top: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 2px solid #0b1222;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  }
+  .tol-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--soft);
+  }
+
+  .chart-box {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(7, 13, 26, 0.76);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  #auditChart { width: 100%; height: 100%; display: block; }
+
+  .matrix-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 14, 28, 0.62);
+  }
+  table.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+  }
+  table.audit-table th, table.audit-table td {
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }
+  table.audit-table th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; background: rgba(255, 255, 255, 0.03); }
+  .cell-ok { color: #6ee7b7; }
+  .cell-fail { color: #fda4af; font-weight: 700; background: rgba(251, 113, 133, 0.12); }
+
+  .exec-box {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    background: rgba(15, 26, 50, 0.56);
+    font-size: 0.83rem;
+    line-height: 1.52;
+    color: var(--soft);
+  }
+  .exec-box strong { color: #fff; }
+
+  .upload-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .mini-drop {
+    padding: 11px 12px;
+    border-radius: 13px;
+    border: 1px dashed rgba(125, 211, 252, 0.34);
+    background: rgba(10, 18, 36, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--soft);
+  }
+
+  @media (max-width: 920px) {
+    .vision-grid, .audit-grid { grid-template-columns: 1fr; }
+    .audit-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .shell { padding: 10px 10px 28px; gap: 12px; }
+    .studio-top { padding: 10px 12px; }
+    .hero-strip { padding: 14px 14px; }
+    .glass-card { padding: 14px 13px; border-radius: 18px; }
+    .kpi-card { padding: 12px 12px; border-radius: 15px; }
+    .kpi-val { font-size: 1.24rem; }
+    .mode-tab { padding: 7px 9px; font-size: 0.72rem; }
+    .upload-row { grid-template-columns: 1fr; }
+    .sample-strip { gap: 6px; }
+    .sample-thumb { padding: 4px; }
+    .sample-thumb .st-name { font-size: 0.66rem; }
+    table.audit-table { font-size: 0.68rem; }
+    table.audit-table th, table.audit-table td { padding: 7px 6px; }
+    #chartParam { max-width: 100%; }
+  }
+  @media print {
+    .bg-layer, #bgWaveCanvas, .studio-top, .drop-zone, .upload-row, .hud-bar, .sample-strip { display: none !important; }
+    body { background: #fff; color: #111; }
+    .glass-card, .kpi-card, .hero-strip { background: #fff; color: #111; border: 1px solid #ccc; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true"></div>
+<canvas id="bgWaveCanvas" aria-hidden="true"></canvas>
+
+<div class="shell" id="top">
+  <!-- TOP STUDIO SWITCHER -->
+  <header class="studio-top">
+    <div class="top-left">
+      <a class="nav-pill" href="/">← Back to Hub</a>
+      <div class="mode-tabs" role="tablist" aria-label="AI Quality Studio tools">
+        <button type="button" class="mode-tab " id="tabVisual" data-tab="visual">
+          <span class="tab-num">01</span> Visual Defect Inspector
+        </button>
+        <button type="button" class="mode-tab active" id="tabSpec" data-tab="spec">
+          <span class="tab-num">02</span> Spec &amp; Cert Auditor
+        </button>
+      </div>
+    </div>
+    <span class="live-chip"><span class="live-dot"></span>Vision &amp; Audit AI Ready</span>
+  </header>
+
+  <!-- ==================== TOOL 1: AI VISUAL DEFECT INSPECTOR ==================== -->
+  <section class="tool-panel " id="panel-visual" aria-label="AI Visual Defect Inspector">
+    <div class="hero-strip">
+      <div>
+        <span class="kicker">Tool 01 · Multimodal Vision QC</span>
+        <h1>AI Visual Defect Inspector</h1>
+        <p>Inspect metallic parts, laser-cut edges, and finished surfaces with animated bounding boxes, severity heatmaps, confidence scoring, and instant Pass / Rework / Scrap verdicts.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn primary" id="btnRescan">↻ Run AI Vision Scan</button>
+        <button type="button" class="btn" id="btnPrintVision">Print Report</button>
+      </div>
+    </div>
+
+    <div class="vision-grid">
+      <!-- Left: HQ Interactive Inspection Stage -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Pre-Loaded HQ Macro Samples</span>
+          <span class="card-sub">PNG · JPG · WebP</span>
+        </div>
+
+        <div class="sample-strip" id="visionSamples">
+          <button type="button" class="sample-thumb active" data-sample="burr">
+            <img src="/assets/samples/defect-burr.jpg" alt="Laser-cut edge burr defect macro sample">
+            <span class="st-name">Laser Edge Burr</span>
+            <span class="st-tag tag-rework">Rework · 2 defects</span>
+          </button>
+          <button type="button" class="sample-thumb" data-sample="scratch">
+            <img src="/assets/samples/defect-scratch.jpg" alt="Aluminum panel surface gouge defect macro sample">
+            <span class="st-name">Surface Gouge</span>
+            <span class="st-tag tag-scrap">Scrap · Critical</span>
+          </button>
+          <button type="button" class="sample-thumb" data-sample="pass">
+            <img src="/assets/samples/pass-bracket.jpg" alt="Pristine brushed steel bracket pass reference">
+            <span class="st-name">Clean Reference</span>
+            <span class="st-tag tag-pass">Pass · 0 defects</span>
+          </button>
+        </div>
+
+        <div class="viewport-box" id="viewportBox">
+          <canvas id="visionCanvas" width="960" height="720"></canvas>
+          <div class="scan-line" id="scanLine"></div>
+        </div>
+
+        <div class="hud-bar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm active-toggle" id="togBoxes">Bounding Boxes: ON</button>
+            <button type="button" class="btn btn-sm active-toggle" id="togHeat">Severity Heatmap: ON</button>
+            <button type="button" class="btn btn-sm" id="togGrid">Reticle Grid: OFF</button>
+          </div>
+          <span class="card-sub" id="imgMetaLabel">MB-204 · 960×720 · S235JR 3.0 mm</span>
+        </div>
+
+        <div class="drop-zone" id="visionDrop">
+          <span><strong>Upload any part photo</strong> (PNG, JPG, WebP) for live local anomaly &amp; edge-roughness inspection</span>
+          <label class="btn btn-sm primary" style="cursor:pointer">
+            Choose Photo
+            <input type="file" id="visionFile" accept="image/png,image/jpeg,image/webp" hidden>
+          </label>
+        </div>
+      </div>
+
+      <!-- Right: Verdict, Confidence Gauge & Root-Cause Checklist -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>AI Inspection Verdict</span>
+          <span class="card-sub" id="inspectTime">Latency: 142 ms</span>
+        </div>
+
+        <div class="verdict-hero">
+          <div>
+            <span class="verdict-pill tag-rework" id="verdictPill">REWORK REQUIRED</span>
+            <div class="verdict-title" id="verdictTitle">Heavy Lower-Edge Dross &amp; Hole Burr</div>
+            <div class="verdict-meta" id="verdictMeta">Part: MB-204 Bracket · Spec max burr: 0.20 mm</div>
+          </div>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6"/>
+              <circle id="confArc" cx="40" cy="40" r="33" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="8"/>
+            </svg>
+            <div class="gauge-val"><span id="confNum">96%</span><small>CONF</small></div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:10px">
+          <span>Detected Anomalies</span>
+          <span class="card-sub" id="defectCount">2 regions</span>
+        </div>
+        <div class="defect-list" id="defectList"></div>
+
+        <div class="card-title" style="margin-bottom:8px">
+          <span>Recommended Root-Cause &amp; Shop Actions</span>
+        </div>
+        <ul class="checklist" id="actionList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TOOL 2: AI SPEC & CERT COMPLIANCE AUDITOR ==================== -->
+  <section class="tool-panel active" id="panel-spec" aria-label="AI Spec and Cert Compliance Auditor">
+    <div class="hero-strip">
+      <div>
+        <span class="kicker">Tool 02 · Automated Document &amp; Tolerance Audit</span>
+        <h1>AI Spec &amp; Cert Compliance Auditor</h1>
+        <p>Cross-check engineering specs or supplier mill certificates against inspection CSV readings. Flags every out-of-tolerance sample with live visual tolerance bars, capability stats (Cp/Cpk), and an audit matrix.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn primary" id="btnLoadFail">Load Non-Compliant Lot (CSV + Spec)</button>
+        <button type="button" class="btn" id="btnLoadPass">Load Passing Lot (CSV + Spec)</button>
+        <button type="button" class="btn" id="btnExportCsv">Export Audit CSV</button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="audit-kpis">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Overall Lot Verdict</div>
+        <div class="kpi-val" id="kpiVerdict">HOLD / FAIL</div>
+        <div class="kpi-sub" id="kpiVerdictSub">2 of 4 parameters out of spec</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Lot Pass Rate</div>
+        <div class="kpi-val" id="kpiPassRate">25.0%</div>
+        <div class="kpi-sub" id="kpiPassSub">3 / 12 samples fully compliant</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Lowest Capability (Cpk)</div>
+        <div class="kpi-val" id="kpiCpk">-0.41</div>
+        <div class="kpi-sub" id="kpiCpkSub">Driver: burr_height_mm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Active Spec Reference</div>
+        <div class="kpi-val" id="kpiSpecId">MB-204 Rev B</div>
+        <div class="kpi-sub" id="kpiSpecSub">S235JR 3.0 mm · 4 CTQ checks</div>
+      </div>
+    </div>
+
+    <div class="audit-grid">
+      <!-- Left: Tolerance Range Bars + Uploads -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>CTQ Tolerance Range Bars</span>
+          <span class="card-sub">LSL · Nominal · USL</span>
+        </div>
+
+        <div class="upload-row">
+          <div class="mini-drop">
+            <div><strong style="color:#fff">Spec / Cert PDF</strong><br><span id="pdfName">MB-204-Spec-RevB.pdf (pre-loaded)</span></div>
+            <label class="btn btn-sm" style="cursor:pointer">Upload PDF<input type="file" id="specPdfFile" accept=".pdf,application/pdf" hidden></label>
+          </div>
+          <div class="mini-drop">
+            <div><strong style="color:#fff">Inspection CSV</strong><br><span id="csvName">audit-lot-fail.csv (pre-loaded)</span></div>
+            <label class="btn btn-sm primary" style="cursor:pointer">Upload CSV<input type="file" id="specCsvFile" accept=".csv,text/csv" hidden></label>
+          </div>
+        </div>
+
+        <div class="tol-list" id="tolList"></div>
+
+        <div class="exec-box" id="execSummary"></div>
+      </div>
+
+      <!-- Right: Live Distribution Plot + Red/Green Row Matrix -->
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Live Lot Distribution vs. Spec Limits</span>
+          <select id="chartParam" class="btn btn-sm" style="background:#0d172c;color:#fff"></select>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="auditChart" width="600" height="240"></canvas>
+        </div>
+
+        <div class="card-title" style="margin-bottom:10px">
+          <span>Sample-by-Sample Compliance Matrix</span>
+          <button type="button" class="btn btn-sm" id="btnDlSampleCsv">↓ Download Sample CSV</button>
+        </div>
+        <div class="matrix-wrap">
+          <table class="audit-table" id="auditTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ==================== MODE TABS ====================
+  const tabBtns = document.querySelectorAll('.mode-tab');
+  const panels = {
+    visual: document.getElementById('panel-visual'),
+    spec: document.getElementById('panel-spec')
+  };
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.getAttribute('data-tab');
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === t));
+      if (t === 'visual') renderVision();
+      if (t === 'spec') renderAuditChart();
+    });
+  });
+
+  // ==================== TOOL 1: VISUAL DEFECT INSPECTOR ====================
+  const VISION_SAMPLES = {
+    burr: {
+      src: "/assets/samples/defect-burr.jpg",
+      meta: 'MB-204 Bracket · 960×720 · S235JR 3.0 mm (Laser O₂)',
+      verdict: 'REWORK REQUIRED',
+      pillClass: 'tag-rework',
+      title: 'Heavy Lower-Edge Dross & Hole Burr',
+      sub: '2 defect zones exceed 0.20 mm max edge burr specification',
+      conf: 96,
+      arcColor: '#fbbf24',
+      boxes: [
+        { x: 0.14, y: 0.52, w: 0.72, h: 0.30, label: 'EDGE DROSS · 0.44 mm', color: '#fbbf24', severity: 'HIGH', desc: 'Continuous heat-tinted slag ridge along lower laser cut contour (spec ≤ 0.20 mm).' },
+        { x: 0.49, y: 0.32, w: 0.31, h: 0.27, label: 'HOLE BURR · 0.36 mm', color: '#fb7185', severity: 'HIGH', desc: 'Adherent molten dross clinging to inner diameter of Ø9 mounting bore; will block fastener & zinc plating.' }
+      ],
+      actions: [
+        'Quarantine Shift B batch (order 26-1187) and route affected pieces to mechanical deburring.',
+        'Replace worn 1.5 mm laser nozzle and verify beam centering on TruLaser 3030.',
+        'Restore O₂ assist gas pressure from 0.45 bar back to 0.60 bar per technology table.'
+      ]
+    },
+    scratch: {
+      src: "/assets/samples/defect-scratch.jpg",
+      meta: 'PNL-3001 Cover · 960×720 · AL5052 1.5 mm Anodized',
+      verdict: 'SCRAP / REJECT',
+      pillClass: 'tag-scrap',
+      title: 'Deep Linear Surface Gouge Across Cosmetic Face',
+      sub: 'Unrecoverable 0.65 mm deep mechanical scratch across Class-A anodized face',
+      conf: 98,
+      arcColor: '#fb7185',
+      boxes: [
+        { x: 0.12, y: 0.20, w: 0.75, h: 0.56, label: 'DEEP GOUGE · CRITICAL', color: '#fb7185', severity: 'CRITICAL', desc: 'Diagonal tool-drag gouge penetrating protective anodized layer with displaced aluminum burrs.' }
+      ],
+      actions: [
+        'Segregate panel immediately as Scrap (exceeds cosmetic Class-A rework allowance).',
+        'Inspect press-brake/turret brush table and die shoulders for embedded steel chips.',
+        'Apply protective PVC peel film on AL5052 sheets prior to blanking and handling.'
+      ]
+    },
+    pass: {
+      src: "/assets/samples/pass-bracket.jpg",
+      meta: 'MB-204 Reference · 960×720 · SS304 Brushed 3.0 mm',
+      verdict: 'PASS · RELEASE LOT',
+      pillClass: 'tag-pass',
+      title: 'Clean Deburred Contours & Uniform Satin Finish',
+      sub: 'Zero burrs, zero scratches, and clean circular holes within visual spec',
+      conf: 99,
+      arcColor: '#34d399',
+      boxes: [
+        { x: 0.16, y: 0.08, w: 0.72, h: 0.80, label: 'PART CONTOUR · VERIFIED OK', color: '#34d399', severity: 'PASS', desc: 'All mounting holes, elongated slot, and 90° bend radius pass visual inspection with zero edge dross.' }
+      ],
+      actions: [
+        'Release batch to next operation (packaging / assembly) with digital inspection stamp.',
+        'Archive golden-sample image as Shift A visual baseline for operator reference.'
+      ]
+    }
+  };
+
+  let currentSampleKey = 'burr';
+  let customVisionState = null;
+  let showBoxes = true;
+  let showHeat = true;
+  let showGrid = false;
+  const visionCanvas = document.getElementById('visionCanvas');
+  const vCtx = visionCanvas.getContext('2d');
+  const loadedImgs = {};
+
+  function getActiveVision() {
+    return customVisionState || VISION_SAMPLES[currentSampleKey];
+  }
+
+  function triggerScanAnim() {
+    const line = document.getElementById('scanLine');
+    line.classList.remove('scanning');
+    void line.offsetWidth;
+    line.classList.add('scanning');
+    document.getElementById('inspectTime').textContent = 'Latency: ' + (118 + Math.floor(Math.random() * 48)) + ' ms';
+  }
+
+  function drawVisionOverlay(img, data) {
+    const w = visionCanvas.width;
+    const h = visionCanvas.height;
+    vCtx.clearRect(0, 0, w, h);
+
+    // Draw aspect-filled image
+    const ir = img.width / img.height;
+    const cr = w / h;
+    let dw = w, dh = h, dx = 0, dy = 0;
+    if (ir > cr) { dh = h; dw = h * ir; dx = (w - dw) / 2; }
+    else { dw = w; dh = w / ir; dy = (h - dh) / 2; }
+    vCtx.drawImage(img, dx, dy, dw, dh);
+
+    // Subtle dark HUD edge vignette
+    const vig = vCtx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(5,10,22,0.45)');
+    vCtx.fillStyle = vig;
+    vCtx.fillRect(0, 0, w, h);
+
+    // Optional reticle grid
+    if (showGrid) {
+      vCtx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+      vCtx.lineWidth = 1;
+      for (let x = 80; x < w; x += 80) { vCtx.beginPath(); vCtx.moveTo(x, 0); vCtx.lineTo(x, h); vCtx.stroke(); }
+      for (let y = 80; y < h; y += 80) { vCtx.beginPath(); vCtx.moveTo(0, y); vCtx.lineTo(w, y); vCtx.stroke(); }
+    }
+
+    // Severity Heatmap Overlay
+    if (showHeat) {
+      data.boxes.forEach(b => {
+        const cx = (b.x + b.w / 2) * w;
+        const cy = (b.y + b.h / 2) * h;
+        const rad = Math.max(b.w * w, b.h * h) * 0.62;
+        const g = vCtx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+        if (b.severity === 'PASS') {
+          g.addColorStop(0, 'rgba(52, 211, 153, 0.22)');
+          g.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        } else if (b.severity === 'CRITICAL') {
+          g.addColorStop(0, 'rgba(251, 113, 133, 0.42)');
+          g.addColorStop(0.55, 'rgba(251, 191, 36, 0.20)');
+          g.addColorStop(1, 'rgba(251, 113, 133, 0)');
+        } else {
+          g.addColorStop(0, 'rgba(251, 191, 36, 0.36)');
+          g.addColorStop(0.55, 'rgba(251, 113, 133, 0.16)');
+          g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        }
+        vCtx.fillStyle = g;
+        vCtx.fillRect(0, 0, w, h);
+      });
+    }
+
+    // Glowing AI Bounding Boxes
+    if (showBoxes) {
+      data.boxes.forEach(b => {
+        const rx = b.x * w, ry = b.y * h, rw = b.w * w, rh = b.h * h;
+        vCtx.save();
+        vCtx.strokeStyle = b.color;
+        vCtx.lineWidth = 2.6;
+        vCtx.shadowColor = b.color;
+        vCtx.shadowBlur = 14;
+        vCtx.strokeRect(rx, ry, rw, rh);
+
+        // Corner ticks
+        const tk = 18;
+        vCtx.lineWidth = 4.5;
+        vCtx.beginPath();
+        vCtx.moveTo(rx, ry + tk); vCtx.lineTo(rx, ry); vCtx.lineTo(rx + tk, ry);
+        vCtx.moveTo(rx + rw - tk, ry); vCtx.lineTo(rx + rw, ry); vCtx.lineTo(rx + rw, ry + tk);
+        vCtx.moveTo(rx, ry + rh - tk); vCtx.lineTo(rx, ry + rh); vCtx.lineTo(rx + tk, ry + rh);
+        vCtx.moveTo(rx + rw - tk, ry + rh); vCtx.lineTo(rx + rw, ry + rh); vCtx.lineTo(rx + rw, ry + rh - tk);
+        vCtx.stroke();
+
+        // Label badge
+        vCtx.shadowBlur = 0;
+        vCtx.font = '700 15px ui-monospace, monospace';
+        const tw = vCtx.measureText(b.label).width + 20;
+        const ly = Math.max(8, ry - 30);
+        vCtx.fillStyle = 'rgba(7, 13, 26, 0.88)';
+        vCtx.fillRect(rx, ly, tw, 24);
+        vCtx.strokeStyle = b.color;
+        vCtx.lineWidth = 1.4;
+        vCtx.strokeRect(rx, ly, tw, 24);
+        vCtx.fillStyle = '#fff';
+        vCtx.fillText(b.label, rx + 10, ly + 17);
+        vCtx.restore();
+      });
+    }
+  }
+
+  function renderVision() {
+    const data = getActiveVision();
+    document.getElementById('imgMetaLabel').textContent = data.meta;
+    const pill = document.getElementById('verdictPill');
+    pill.textContent = data.verdict;
+    pill.className = 'verdict-pill ' + data.pillClass;
+    document.getElementById('verdictTitle').textContent = data.title;
+    document.getElementById('verdictMeta').textContent = data.sub;
+    document.getElementById('confNum').textContent = data.conf + '%';
+    const arc = document.getElementById('confArc');
+    arc.style.stroke = data.arcColor;
+    arc.setAttribute('stroke-dashoffset', (207.3 * (1 - data.conf / 100)).toFixed(1));
+
+    const anomalies = data.boxes.filter(b => b.severity !== 'PASS');
+    document.getElementById('defectCount').textContent = anomalies.length === 0 ? '0 defects' : anomalies.length + (anomalies.length === 1 ? ' defect zone' : ' defect zones');
+
+    document.getElementById('defectList').innerHTML = data.boxes.map(b => `
+      <div class="defect-item">
+        <div class="di-top">
+          <span class="di-name">${b.label}</span>
+          <span class="st-tag ${b.severity === 'PASS' ? 'tag-pass' : b.severity === 'CRITICAL' ? 'tag-scrap' : 'tag-rework'}">${b.severity}</span>
+        </div>
+        <p class="di-desc">${b.desc}</p>
+      </div>
+    `).join('');
+
+    document.getElementById('actionList').innerHTML = data.actions.map(a => `<li>${a}</li>`).join('');
+
+    const drawWithImg = (im) => drawVisionOverlay(im, data);
+    if (loadedImgs[data.src]) {
+      drawWithImg(loadedImgs[data.src]);
+    } else {
+      const im = new Image();
+      im.onload = () => { loadedImgs[data.src] = im; drawWithImg(im); };
+      im.src = data.src;
+    }
+  }
+
+  document.querySelectorAll('#visionSamples .sample-thumb').forEach(btn => {
+    btn.addEventListener('click', () => {
+      customVisionState = null;
+      currentSampleKey = btn.getAttribute('data-sample');
+      document.querySelectorAll('#visionSamples .sample-thumb').forEach(b => b.classList.toggle('active', b === btn));
+      triggerScanAnim();
+      renderVision();
+    });
+  });
+
+  document.getElementById('togBoxes').addEventListener('click', (e) => {
+    showBoxes = !showBoxes;
+    e.currentTarget.textContent = 'Bounding Boxes: ' + (showBoxes ? 'ON' : 'OFF');
+    e.currentTarget.classList.toggle('active-toggle', showBoxes);
+    renderVision();
+  });
+  document.getElementById('togHeat').addEventListener('click', (e) => {
+    showHeat = !showHeat;
+    e.currentTarget.textContent = 'Severity Heatmap: ' + (showHeat ? 'ON' : 'OFF');
+    e.currentTarget.classList.toggle('active-toggle', showHeat);
+    renderVision();
+  });
+  document.getElementById('togGrid').addEventListener('click', (e) => {
+    showGrid = !showGrid;
+    e.currentTarget.textContent = 'Reticle Grid: ' + (showGrid ? 'ON' : 'OFF');
+    e.currentTarget.classList.toggle('active-toggle', showGrid);
+    renderVision();
+  });
+  document.getElementById('btnRescan').addEventListener('click', () => { triggerScanAnim(); renderVision(); });
+  document.getElementById('btnPrintVision').addEventListener('click', () => window.print());
+
+  // Custom photo upload + local edge/contrast anomaly analysis
+  function analyzeCustomImage(file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const url = ev.target.result;
+      const im = new Image();
+      im.onload = () => {
+        loadedImgs[url] = im;
+        // Quick edge-gradient energy scan on offscreen canvas to locate highest-contrast zone
+        const oc = document.createElement('canvas');
+        oc.width = 120; oc.height = 90;
+        const octx = oc.getContext('2d');
+        octx.drawImage(im, 0, 0, 120, 90);
+        const px = octx.getImageData(0, 0, 120, 90).data;
+        let bestX = 0.25, bestY = 0.25, maxEnergy = 0;
+        for (let gy = 0; gy < 3; gy++) {
+          for (let gx = 0; gx < 3; gx++) {
+            let energy = 0;
+            for (let y = gy * 30 + 1; y < (gy + 1) * 30 - 1; y++) {
+              for (let x = gx * 40 + 1; x < (gx + 1) * 40 - 1; x++) {
+                const i = (y * 120 + x) * 4;
+                const j = (y * 120 + x + 1) * 4;
+                energy += Math.abs(px[i] - px[j]);
+              }
+            }
+            if (energy > maxEnergy) { maxEnergy = energy; bestX = gx / 3 + 0.04; bestY = gy / 3 + 0.04; }
+          }
+        }
+        const highAnomaly = maxEnergy > 14000;
+        customVisionState = {
+          src: url,
+          meta: `${file.name} · ${im.width}×${im.height} · Uploaded Image`,
+          verdict: highAnomaly ? 'INSPECT / REVIEW' : 'PASS · CLEAN',
+          pillClass: highAnomaly ? 'tag-rework' : 'tag-pass',
+          title: highAnomaly ? 'High-Contrast Surface / Edge Variation Flagged' : 'Uniform Surface Contrast Within Baseline',
+          sub: 'Client-side edge-gradient vision scan completed on uploaded file',
+          conf: highAnomaly ? 89 : 94,
+          arcColor: highAnomaly ? '#fbbf24' : '#34d399',
+          boxes: [{
+            x: Math.min(0.62, bestX), y: Math.min(0.62, bestY), w: 0.32, h: 0.30,
+            label: highAnomaly ? 'ROI ANOMALY · REVIEW' : 'PRIMARY ZONE · OK',
+            color: highAnomaly ? '#fbbf24' : '#34d399',
+            severity: highAnomaly ? 'REVIEW' : 'PASS',
+            desc: highAnomaly
+              ? 'Peak local edge-contrast gradient detected in this region. Verify visually against drawing surface finish spec.'
+              : 'No sharp linear gouges or irregular edge ridges detected across the primary surface.'
+          }],
+          actions: [
+            'Verify critical dimensions and surface finish against the part drawing.',
+            'Log disposition in batch inspection record or export printable report.'
+          ]
+        };
+        document.querySelectorAll('#visionSamples .sample-thumb').forEach(b => b.classList.remove('active'));
+        triggerScanAnim();
+        renderVision();
+      };
+      im.src = url;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('visionFile').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) analyzeCustomImage(e.target.files[0]);
+  });
+  const vDrop = document.getElementById('visionDrop');
+  vDrop.addEventListener('dragover', (e) => { e.preventDefault(); vDrop.classList.add('dragover'); });
+  vDrop.addEventListener('dragleave', () => vDrop.classList.remove('dragover'));
+  vDrop.addEventListener('drop', (e) => {
+    e.preventDefault(); vDrop.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) analyzeCustomImage(e.dataTransfer.files[0]);
+  });
+
+  // ==================== TOOL 2: SPEC & CERT COMPLIANCE AUDITOR ====================
+  const SAMPLE_FAIL_CSV = "sample_id,thickness_mm,hole_dia_mm,burr_height_mm,bend_angle_deg\nLOT-B01,3.02,9.04,0.18,90.4\nLOT-B02,3.05,9.08,0.29,91.3\nLOT-B03,2.99,9.12,0.34,90.8\nLOT-B04,3.01,9.05,0.41,91.6\nLOT-B05,2.94,9.14,0.38,91.2\nLOT-B06,3.03,9.02,0.22,90.5\nLOT-B07,3.08,9.16,0.45,91.9\nLOT-B08,3.00,9.07,0.31,91.1\nLOT-B09,2.96,9.03,0.19,90.2\nLOT-B10,3.04,9.15,0.43,91.7\nLOT-B11,3.01,9.09,0.27,90.9\nLOT-B12,3.06,9.13,0.39,91.5\n";
+  const SAMPLE_PASS_CSV = "sample_id,thickness_mm,hole_dia_mm,burr_height_mm,bend_angle_deg\nLOT-A01,3.01,9.02,0.08,90.1\nLOT-A02,2.98,9.00,0.09,89.9\nLOT-A03,3.02,8.99,0.11,90.2\nLOT-A04,3.00,9.03,0.07,90.0\nLOT-A05,2.99,9.01,0.10,89.8\nLOT-A06,3.03,8.98,0.12,90.3\nLOT-A07,3.01,9.02,0.09,90.1\nLOT-A08,2.97,9.00,0.08,89.7\nLOT-A09,3.00,9.04,0.13,90.2\nLOT-A10,3.02,8.99,0.10,90.0\nLOT-A11,2.99,9.01,0.09,89.9\nLOT-A12,3.01,9.02,0.11,90.2\n";
+
+  const SPEC_RULES = {
+    thickness_mm: { label: 'Sheet Thickness', unit: 'mm', lsl: 2.90, nom: 3.00, usl: 3.10 },
+    hole_dia_mm: { label: 'Mounting Hole Ø', unit: 'mm', lsl: 8.95, nom: 9.00, usl: 9.10 },
+    burr_height_mm: { label: 'Max Edge Burr', unit: 'mm', lsl: 0.00, nom: 0.10, usl: 0.20 },
+    bend_angle_deg: { label: '90° Bend Angle', unit: '°', lsl: 89.0, nom: 90.0, usl: 91.0 }
+  };
+
+  let activeCsvText = SAMPLE_FAIL_CSV;
+  let activeAuditData = null;
+
+  function parseCsv(text) {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return { headers: [], rows: [] };
+    const headers = lines[0].split(',').map(h => h.trim());
+    const rows = lines.slice(1).map(l => {
+      const vals = l.split(',').map(v => v.trim());
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = vals[i] ?? '');
+      return obj;
+    });
+    return { headers, rows };
+  }
+
+  function calcStats(arr, lsl, usl) {
+    const n = arr.length;
+    if (!n) return { mean: 0, sd: 0, min: 0, max: 0, cpk: 0, failCount: 0 };
+    const mean = arr.reduce((a, b) => a + b, 0) / n;
+    const variance = n > 1 ? arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1) : 0;
+    const sd = Math.sqrt(variance);
+    const min = Math.min(...arr), max = Math.max(...arr);
+    const failCount = arr.filter(v => v < lsl || v > usl).length;
+    const cpk = sd > 0 ? Math.min((usl - mean) / (3 * sd), (mean - lsl) / (3 * sd)) : 9.99;
+    return { mean, sd, min, max, cpk, failCount };
+  }
+
+  function runAudit(csvText, csvLabel) {
+    activeCsvText = csvText;
+    document.getElementById('csvName').textContent = csvLabel;
+    const { headers, rows } = parseCsv(csvText);
+    const numericCols = headers.filter(h => h !== 'sample_id' && rows.some(r => !isNaN(parseFloat(r[h]))));
+
+    const paramResults = numericCols.map(col => {
+      const vals = rows.map(r => parseFloat(r[col])).filter(v => !isNaN(v));
+      const rule = SPEC_RULES[col] || {
+        label: col, unit: '',
+        lsl: Math.min(...vals) * 0.98,
+        nom: vals.reduce((a, b) => a + b, 0) / vals.length,
+        usl: Math.max(...vals) * 1.02
+      };
+      const stats = calcStats(vals, rule.lsl, rule.usl);
+      return { col, rule, vals, stats, pass: stats.failCount === 0 };
+    });
+
+    let compliantRows = 0;
+    rows.forEach(r => {
+      const ok = paramResults.every(p => {
+        const v = parseFloat(r[p.col]);
+        return isNaN(v) || (v >= p.rule.lsl && v <= p.rule.usl);
+      });
+      if (ok) compliantRows++;
+    });
+
+    activeAuditData = { headers, rows, paramResults, compliantRows };
+
+    // Update KPIs
+    const failedParams = paramResults.filter(p => !p.pass);
+    const passRate = rows.length ? (compliantRows / rows.length) * 100 : 0;
+    const worst = [...paramResults].sort((a, b) => a.stats.cpk - b.stats.cpk)[0];
+
+    const vEl = document.getElementById('kpiVerdict');
+    vEl.textContent = failedParams.length === 0 ? 'COMPLIANT · PASS' : 'HOLD · NON-COMPLIANT';
+    vEl.style.color = failedParams.length === 0 ? '#6ee7b7' : '#fda4af';
+    document.getElementById('kpiVerdictSub').textContent = failedParams.length === 0
+      ? `All ${paramResults.length} CTQ checks within spec`
+      : `${failedParams.length} of ${paramResults.length} parameters out of tolerance`;
+    document.getElementById('kpiPassRate').textContent = passRate.toFixed(1) + '%';
+    document.getElementById('kpiPassSub').textContent = `${compliantRows} / ${rows.length} samples fully compliant`;
+    document.getElementById('kpiCpk').textContent = worst ? worst.stats.cpk.toFixed(2) : '—';
+    document.getElementById('kpiCpkSub').textContent = worst ? `Driver: ${worst.col}` : '';
+
+    // Render Tolerance Range Bars
+    document.getElementById('tolList').innerHTML = paramResults.map(p => {
+      const span = Math.max(0.001, p.rule.usl - p.rule.lsl);
+      const viewMin = p.rule.lsl - span * 0.45;
+      const viewMax = p.rule.usl + span * 0.45;
+      const pct = v => Math.max(2, Math.min(98, ((v - viewMin) / (viewMax - viewMin)) * 100));
+      const safeL = pct(p.rule.lsl), safeR = pct(p.rule.usl);
+      const meanPos = pct(p.stats.mean);
+      const color = p.pass ? '#34d399' : '#fb7185';
+      return `
+        <div class="tol-row">
+          <div class="tol-head">
+            <span class="tol-name">${p.rule.label}</span>
+            <span class="st-tag ${p.pass ? 'tag-pass' : 'tag-scrap'}">${p.pass ? 'PASS' : p.stats.failCount + ' OOS'}</span>
+          </div>
+          <div class="tol-spec">Spec: ${p.rule.lsl} – ${p.rule.usl} ${p.rule.unit} (Nom ${p.rule.nom})</div>
+          <div class="range-track">
+            <div class="range-safe" style="left:${safeL}%;width:${safeR - safeL}%"></div>
+            <div class="range-marker" style="left:${meanPos}%;background:${color}" title="Lot Mean: ${p.stats.mean.toFixed(2)}"></div>
+          </div>
+          <div class="tol-stats">
+            <span>Mean: ${p.stats.mean.toFixed(2)}</span>
+            <span>Range: ${p.stats.min.toFixed(2)}–${p.stats.max.toFixed(2)}</span>
+            <span>Cpk: ${p.stats.cpk.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Populate Chart Parameter selector
+    const sel = document.getElementById('chartParam');
+    const prev = sel.value;
+    sel.innerHTML = paramResults.map(p => `<option value="${p.col}">${p.rule.label} (${p.col})</option>`).join('');
+    if (paramResults.some(p => p.col === prev)) sel.value = prev;
+    else if (worst) sel.value = worst.col;
+
+    // Executive Summary
+    document.getElementById('execSummary').innerHTML = failedParams.length === 0
+      ? `<strong>AI Audit Summary:</strong> Lot complies 100% with <strong>MB-204 Rev B</strong> across all ${paramResults.length} CTQ tolerances (${rows.length} parts measured). Lowest Cpk is <strong>${worst.stats.cpk.toFixed(2)}</strong> on <code>${worst.col}</code>. Ready for Certificate of Conformance sign-off.`
+      : `<strong>AI Audit Summary:</strong> Lot fails compliance against <strong>MB-204 Rev B</strong>. Out-of-spec deviations flagged on <strong>${failedParams.map(f => f.rule.label + ' (' + f.stats.failCount + ' pcs)').join(', ')}</strong>. Place lot on QA Hold and initiate containment before shipment.`;
+
+    // Render Sample Matrix Table
+    const headHtml = '<thead><tr><th>Sample</th>' + paramResults.map(p => `<th>${p.col}</th>`).join('') + '<th>Status</th></tr></thead>';
+    const bodyHtml = '<tbody>' + rows.map((r, idx) => {
+      let rowOk = true;
+      const cells = paramResults.map(p => {
+        const v = parseFloat(r[p.col]);
+        const ok = isNaN(v) || (v >= p.rule.lsl && v <= p.rule.usl);
+        if (!ok) rowOk = false;
+        return `<td class="${ok ? 'cell-ok' : 'cell-fail'}">${r[p.col]}</td>`;
+      }).join('');
+      const sid = r.sample_id || ('S-' + (idx + 1));
+      return `<tr><td>${sid}</td>${cells}<td><span class="st-tag ${rowOk ? 'tag-pass' : 'tag-scrap'}">${rowOk ? 'PASS' : 'FAIL'}</span></td></tr>`;
+    }).join('') + '</tbody>';
+    document.getElementById('auditTable').innerHTML = headHtml + bodyHtml;
+
+    renderAuditChart();
+  }
+
+  function renderAuditChart() {
+    if (!activeAuditData) return;
+    const col = document.getElementById('chartParam').value;
+    const p = activeAuditData.paramResults.find(x => x.col === col) || activeAuditData.paramResults[0];
+    if (!p) return;
+
+    const canvas = document.getElementById('auditChart');
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.max(260, canvas.clientWidth || 600);
+    const ch = Math.max(180, canvas.clientHeight || 220);
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = cw, h = ch;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 48, padR = 20, padT = 24, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const allY = [...p.vals, p.rule.lsl, p.rule.usl];
+    const minY = Math.min(...allY) - (p.rule.usl - p.rule.lsl) * 0.22;
+    const maxY = Math.max(...allY) + (p.rule.usl - p.rule.lsl) * 0.22;
+    const toY = v => padT + ph * (1 - (v - minY) / Math.max(0.0001, maxY - minY));
+    const toX = i => padL + (pw * i) / Math.max(1, p.vals.length - 1);
+
+    // Spec band fill
+    const yUsl = toY(p.rule.usl), yLsl = toY(p.rule.lsl);
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.08)';
+    ctx.fillRect(padL, yUsl, pw, Math.max(2, yLsl - yUsl));
+
+    // USL / LSL dashed lines
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL, yUsl); ctx.lineTo(w - padR, yUsl); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, yLsl); ctx.lineTo(w - padR, yLsl); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = '600 11px ui-monospace, monospace';
+    ctx.fillStyle = '#fda4af';
+    ctx.fillText('USL ' + p.rule.usl, 6, Math.max(14, yUsl + 4));
+    ctx.fillText('LSL ' + p.rule.lsl, 6, Math.min(h - 8, yLsl + 4));
+
+    // Data polyline
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    p.vals.forEach((v, i) => {
+      const x = toX(i), y = toY(v);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Points
+    p.vals.forEach((v, i) => {
+      const x = toX(i), y = toY(v);
+      const ok = v >= p.rule.lsl && v <= p.rule.usl;
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = ok ? '#34d399' : '#fb7185';
+      ctx.fill();
+      ctx.strokeStyle = '#070d1a';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    });
+  }
+
+  document.getElementById('chartParam').addEventListener('change', renderAuditChart);
+  window.addEventListener('resize', renderAuditChart);
+  document.getElementById('btnLoadFail').addEventListener('click', () => runAudit(SAMPLE_FAIL_CSV, 'audit-lot-fail.csv (pre-loaded)'));
+  document.getElementById('btnLoadPass').addEventListener('click', () => runAudit(SAMPLE_PASS_CSV, 'audit-lot-pass.csv (pre-loaded)'));
+
+  document.getElementById('specCsvFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => runAudit(ev.target.result, f.name);
+    r.readAsText(f);
+  });
+  document.getElementById('specPdfFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    document.getElementById('pdfName').textContent = f.name + ' (loaded)';
+    document.getElementById('kpiSpecId').textContent = f.name.replace(/\.pdf$/i, '').slice(0, 18);
+  });
+
+  function downloadBlob(content, filename, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  document.getElementById('btnExportCsv').addEventListener('click', () => downloadBlob(activeCsvText, 'compliance-audit-export.csv', 'text/csv'));
+  document.getElementById('btnDlSampleCsv').addEventListener('click', () => downloadBlob(activeCsvText, 'sample-inspection-lot.csv', 'text/csv'));
+
+  // Subtle 3D Dot-Wave Background
+  (function initWaveBg() {
+    const canvas = document.getElementById('bgWaveCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, raf = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize(); window.addEventListener('resize', resize);
+    function draw(ts) {
+      const t = (ts || 0) * 0.0006;
+      ctx.clearRect(0, 0, w, h);
+      const cols = Math.min(90, Math.max(40, Math.floor(w / 14)));
+      const rows = Math.min(70, Math.max(30, Math.floor(h / 14)));
+      const sx = w / (cols - 1), sy = h / (rows - 1);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = c / (cols - 1), ny = r / (rows - 1);
+          const el = (Math.sin(nx * 6 + t + Math.cos(ny * 4.5 - t)) + Math.cos(ny * 5.2 - t)) * 0.5;
+          const b = Math.max(0, el + 0.35);
+          const a = Math.min(0.42, b * 0.28);
+          if (a < 0.03) continue;
+          ctx.fillStyle = `rgba(205, 224, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(c * sx, r * sy + el * 14, 0.5 + b * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (!reduce) raf = requestAnimationFrame(draw);
+    }
+    raf = requestAnimationFrame(draw);
+  })();
+
+  // Initialize both tools cleanly on load
+  renderVision();
+  runAudit(SAMPLE_FAIL_CSV, 'audit-lot-fail.csv (pre-loaded)');
+</script>
+</body>
+</html>

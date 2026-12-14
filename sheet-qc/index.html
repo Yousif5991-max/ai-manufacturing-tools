@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230F52BA%22/><path d=%22M8 22V10h4v12zm6 0v-7h4v7zm6 0v-10h4v10z%22 fill=%22%23fff%22/></svg>">
+<title>Real-Time Sheet Metal Thickness Measurement App – Interactive Demo</title>
+<meta name="description" content="Interactive client-side demo of a real-time sheet metal thickness measurement app with SPC control chart, by Yousif Moawad Abd-Elsamad.">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#071022">
+<link rel="stylesheet" href="/assets/styles.css?v=3">
+<style>canvas{height:320px}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/#tools">← Back to AI Tools</a>
+    <span class="badge">Interactive demo · Client-side only</span>
+  </div>
+
+  <header class="hero">
+    <h1>Real-Time Sheet Metal Thickness Measurement App</h1>
+    <p>Enter thickness readings manually or stream simulated measurements. Each reading is checked against the target ± tolerance (specification limits), marked Pass/Fail, logged with a part number, and plotted on an SPC individuals (X) control chart. The full history is stored in your browser (localStorage).</p>
+  </header>
+
+  <div id="banner" class="banner" role="alert" aria-live="polite"></div>
+
+  <section class="kpis" aria-label="Dashboard">
+    <div class="card kpi"><h2>Latest reading</h2><div class="v" id="kLatest">—</div><div class="s" id="kLatestSub">no readings yet</div></div>
+    <div class="card kpi"><h2>First-pass yield</h2><div class="v" id="kFpy">—</div><div class="s" id="kFpySub">pass ÷ total</div></div>
+    <div class="card kpi"><h2>Out of spec</h2><div class="v" id="kOos">0</div><div class="s" id="kOosSub">of 0 readings</div></div>
+    <div class="card kpi"><h2>Process stats</h2><div class="v" id="kMean">—</div><div class="s" id="kSigma">σ̂ —</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Specification (target ± tolerance)</h2>
+      <form id="specForm" class="spec" novalidate>
+        <label>Target (mm)<input id="sTarget" type="number" step="0.01" inputmode="decimal" value="2.00"></label>
+        <label>+ Tolerance (mm)<input id="sPlus" type="number" step="0.001" min="0" inputmode="decimal" value="0.05"></label>
+        <label>− Tolerance (mm)<input id="sMinus" type="number" step="0.001" min="0" inputmode="decimal" value="0.05"></label>
+        <button type="submit" class="primary">Apply spec</button>
+      </form>
+      <p class="limits" id="limitsText"></p>
+      <p class="err" id="specErr"></p>
+    </div>
+
+    <div class="card">
+      <h2>Add a thickness reading</h2>
+      <form id="readForm" class="entry" novalidate>
+        <label>Part number<input id="fPart" placeholder="auto (SM-0001…)" maxlength="30" autocomplete="off"></label>
+        <label>Thickness (mm)<input id="fThk" type="number" step="0.001" min="0" inputmode="decimal" placeholder="2.012"></label>
+        <button type="submit" class="primary">Add reading</button>
+      </form>
+      <p class="err" id="readErr"></p>
+      <div class="simbar">
+        <button id="btnSim" type="button">▶ Start simulation</button>
+        <button id="btnOne" type="button" class="ghost">+1 simulated reading</button>
+        <button id="btnSample" type="button" class="ghost">Load sample data</button>
+        <button id="btnExport" type="button" class="ghost">Export CSV</button>
+        <button id="btnClear" type="button" class="danger">Clear history</button>
+      </div>
+      <p class="hint">Simulation adds a reading every 2 seconds: a random walk around the target with an occasional out-of-spec spike.</p>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <p class="chart-title">SPC individuals (X) control chart · last <span id="chartN">40</span> readings</p>
+    <canvas id="cSpc" height="320"></canvas>
+    <div class="legend">
+      <span><i style="border-color:#66c8ff"></i>Thickness</span>
+      <span><i style="border-color:#3ee5a0"></i>CL (mean of readings)</span>
+      <span><i style="border-color:#ffbe5c;border-top-style:dashed"></i>UCL / LCL (from data)</span>
+      <span><i style="border-color:#ff6b7d;border-top-style:dotted"></i>USL / LSL (spec)</span>
+      <span><b style="color:#ff6b7d">●</b> Out of spec</span>
+    </div>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:.85rem;color:var(--accent);font-weight:600">How the limits are calculated</summary>
+      <ul class="rules" style="margin-top:8px">
+        <li><b>Specification limits</b> come from the user-set spec: USL = target + upper tolerance, LSL = target − lower tolerance. Pass/Fail and FPY use these.</li>
+        <li><b>Control limits</b> come from the data using an individuals (X) chart with moving range (n = 2): CL = mean(x), MR̄ = mean of |xᵢ − xᵢ₋₁|, σ̂ = MR̄ / 1.128, UCL/LCL = CL ± 3σ̂ (needs ≥ 2 readings).</li>
+        <li><b>Western Electric / Nelson rules checked:</b> Rule 1 – one point beyond 3σ; Rule 2 – 9 points in a row on the same side of CL; Rule 3 – 6 points in a row steadily increasing or decreasing.</li>
+      </ul>
+    </details>
+    <ul class="alerts" id="spcAlerts" style="margin-top:10px"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Reading history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Part no.</th><th>Thickness (mm)</th><th>Deviation (mm)</th><th>Status</th><th>Source</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<footer>Yousif Moawad Abd-Elsamad · Senior Production &amp; Quality Control Engineer · <a href="/#tools">Back to AI Tools</a></footer>
+<script src="/assets/bg-wave.js?v=1"></script>
+<script src="/sheet-qc/app.js?v=3"></script>
+</body>
+</html>

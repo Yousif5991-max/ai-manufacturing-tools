@@ -1154,6 +1154,7 @@
   <!-- VIEW 1: SPLIT TWO-PORTAL HUB (Left: Certifications | Right: AI Tools) -->
   <section class="view active" id="view-hub" aria-label="Main Portal Hub">
     <header class="contact-card" aria-label="Contact Information">
+    <div style="width:100%;display:flex;justify-content:center;margin-bottom:8px"><a href="https://yousif-ai-tools.pages.dev/" style="color:#7dd3fc;font-size:0.86rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;letter-spacing:0.01em">Yousif's Portfolio</a></div>
       <div class="contact-top">
         <div class="contact-id">
           <div class="contact-avatar" aria-hidden="true">YM</div>
@@ -1204,7 +1205,7 @@
       <button type="button" class="portal-btn certs" id="openCerts" aria-label="Open Certifications full page">
         <div class="portal-top">
           <span class="portal-tag">Verified</span>
-          <span class="portal-count">10 BADGES</span>
+          <span class="portal-count">11 BADGES</span>
         </div>
 
         <div class="portal-visual certs-stage" aria-hidden="true">
@@ -1326,8 +1327,9 @@
     </div>
 
     <div class="filter-bar" id="certFilters" role="tablist" aria-label="Filter certifications by provider">
-      <button type="button" class="filter-btn active" data-org="all">All (10)</button>
+      <button type="button" class="filter-btn active" data-org="all">All (11)</button>
       <button type="button" class="filter-btn" data-org="lss">Lean Six Sigma (1)</button>
+      <button type="button" class="filter-btn" data-org="et">Engineering Tracks (1)</button>
       <button type="button" class="filter-btn" data-org="anthropic">Anthropic (3)</button>
       <button type="button" class="filter-btn" data-org="nvidia">NVIDIA (1)</button>
       <button type="button" class="filter-btn" data-org="google">Google (5)</button>
@@ -1343,6 +1345,20 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <a class="provider-verify" href="/lean-certificate" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7">View Certificate →</a>
+      </div>
+    </div>
+
+    <!-- FEATURED #2: ENGINEERING TRACKS (FUNDAMENTAL ENGINEERING) -->
+    <div class="cert-featured" data-org-item="et" style="border-color:rgba(56,189,248,0.38);background:linear-gradient(135deg, rgba(30,78,140,0.22), rgba(14,21,36,0.84) 58%, rgba(198,40,40,0.14))">
+      <img src="/assets/badges/engineering-tracks.png" alt="Engineering Tracks emblem">
+      <div style="flex:1;min-width:0">
+        <div class="cert-org" style="color:#7dd3fc">Featured · Engineering Tracks</div>
+        <div class="cert-title" style="font-size:1.18rem">Fundamental Engineering (FE)</div>
+        <div class="cert-meta" style="margin-top:6px">Engineering Tracks · 30 Contact Hours · Nov – Dec 2024</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="provider-verify" href="/engineering-tracks" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);color:#7dd3fc">View Certificate →</a>
+        <a class="provider-verify" href="https://trackpdf.com/view/-TRzV5xh3k2i3cNEmp7MY" target="_blank" rel="noopener">Verify on Engineering Tracks ↗</a>
       </div>
     </div>
 
@@ -1660,6 +1676,7 @@
     </div>
     <p class="footer-note">Static Liquid Glass front end powered by Cloudflare serverless AI. Uploaded drawings and quality data are processed on the fly and never stored.</p>
     <div class="footer-links">
+      <a href="https://yousif-ai-tools.pages.dev/" style="text-decoration:underline;text-underline-offset:3px">Yousif's Portfolio</a>
       <a href="https://github.com/Yousif5991-max" target="_blank" rel="noopener">GitHub @Yousif5991-max ↗</a>
     </div>
   </footer>
